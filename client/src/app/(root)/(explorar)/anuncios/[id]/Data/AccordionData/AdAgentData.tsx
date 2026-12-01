@@ -19,12 +19,14 @@ const AdAgentData = ({ authorId }: { authorId: string }) => {
       {profile.businessName && (
         <p className="font-semibold">{profile.businessName}</p>
       )}
-      <p>
-        <span className="text-light-text">Sitio web oficial: </span>
-        <Link href={profile.website} isExternal showAnchorIcon size="sm">
-          {profile.website}
-        </Link>
-      </p>
+      {profile.website && (
+        <p>
+          <span className="text-light-text">Sitio web oficial: </span>
+          <Link href={profile.website} isExternal showAnchorIcon size="sm">
+            {profile.website}
+          </Link>
+        </p>
+      )}
       {profile.countryRegion && (
         <p>
           <span className="text-light-text">Localización: </span>

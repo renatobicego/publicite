@@ -8,6 +8,9 @@ export const userBusinessValidation = object({
   sector: string()
     .required("El rubro de la empresa es requerido")
     .min(8, "El rubro de la empresa es requerido"),
+  countryRegion: string()
+    .required("El pais y la región es requerida")
+    .min(3, "El pais y la región es requerida"),
   contact: contactSchema,
   dni: string()
     .required("El CUIT es requerido")
@@ -28,7 +31,7 @@ export const userBusinessValidation = object({
 });
 
 /**
- * Cuenta Empresa / Agente: además pide sitio web oficial, descripción, CUIT
+ * Cuenta Empresa / Agente: además pide descripción, CUIT
  * (no DNI) y la explicación de impuestos. Mismas reglas que
  * `normalizeAdAgentRegistration` del server.
  */
@@ -42,12 +45,13 @@ export const userAdAgentValidation = userBusinessValidation.shape({
       /^\d{11}$/.test((value ?? "").replace(/[-\s]/g, ""))
     ),
   adAgent: object({
+    // Opcional; si se completa, tiene que ser un link.
     website: string()
-      .required("El sitio web oficial es requerido")
-      .matches(
-        /^https?:\/\/\S+$/i,
-        "El sitio web tiene que empezar con http:// o https://"
-      ),
+      .trim()
+      .matches(/^https?:\/\/\S+$/i, {
+        message: "El sitio web tiene que empezar con http:// o https://",
+        excludeEmptyString: true,
+      }),
     taxCondition: string().required("Elegí tu condición frente al IVA"),
     taxNote: string()
       .required("Explicá cómo facturás y qué impuestos se suman al precio")

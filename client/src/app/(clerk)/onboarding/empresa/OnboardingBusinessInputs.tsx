@@ -146,7 +146,6 @@ const OnboardingBusinessInputs = ({
           startContent={<FaLink className=" text-text-color" />}
           label={isAdAgent ? "Sitio web oficial" : "Website"}
           aria-label="website"
-          isRequired={isAdAgent}
           isInvalid={
             isAdAgent ? !!agentErrors?.website : !!errors.contact?.website
           }

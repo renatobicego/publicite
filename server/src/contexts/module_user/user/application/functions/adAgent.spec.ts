@@ -23,7 +23,15 @@ describe('cuenta Empresa / Agente', () => {
     expect(res.adAgent.taxCondition).toBe('responsableInscripto');
   });
 
-  it('exige web, condición fiscal, explicación, foto, localización y descripción', () => {
+  it('el sitio web es opcional, pero si viene tiene que ser un link', () => {
+    expect(normalizeAdAgentData({ ...valid.adAgent, website: '  ' }).website).toBe('');
+    expect(
+      normalizeAdAgentRegistration({ ...valid, adAgent: { ...valid.adAgent, website: '' } })
+        .adAgent.website,
+    ).toBe('');
+  });
+
+  it('exige web válida si viene, condición fiscal, explicación, foto, localización y descripción', () => {
     expect(() =>
       normalizeAdAgentData({ ...valid.adAgent, website: 'radiosol.com' }),
     ).toThrow('sitio web');

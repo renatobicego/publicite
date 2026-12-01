@@ -944,7 +944,7 @@ export class UserService implements UserServiceInterface {
       userId: user._id,
       businessName: user.businessName ?? null,
       countryRegion: user.countryRegion ?? null,
-      website: user.adAgent.website,
+      website: user.adAgent.website ?? '',
       taxCondition: user.adAgent.taxCondition,
       taxNote: user.adAgent.taxNote,
     };

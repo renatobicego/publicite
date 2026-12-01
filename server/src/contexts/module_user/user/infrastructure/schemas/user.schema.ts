@@ -84,7 +84,7 @@ const UserSchema = new Schema<IUser>(
     // Sólo en cuentas Empresa creadas como agente; sin el campo = no es agente.
     adAgent: {
       type: {
-        website: { type: String, required: true },
+        website: { type: String, default: '' },
         taxCondition: { type: String, required: true },
         taxNote: { type: String, required: true },
       },

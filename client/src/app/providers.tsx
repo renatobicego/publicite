@@ -8,7 +8,15 @@ import { useEffect, useState } from "react";
 // useRouter de bprogress debe usarse dentro del ProgressProvider
 function NextUIWithRouter({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  return <NextUIProvider navigate={router.push}>{children}</NextUIProvider>;
+  // "aria": la validación la hace Formik/yup. Con "native" (el default de
+  // NextUI), un campo marcado inválido queda con setCustomValidity y el
+  // navegador bloquea el próximo submit aunque ya se haya corregido, así que
+  // Formik nunca vuelve a validar (y en Select/Autocomplete el bloqueo no se ve).
+  return (
+    <NextUIProvider navigate={router.push} validationBehavior="aria">
+      {children}
+    </NextUIProvider>
+  );
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {

@@ -31,13 +31,14 @@ const fail = (message: string): never => {
   throw new BadRequestException(message);
 };
 
-/** Valida sitio web e impuestos (alta y edición). */
+/** Valida sitio web (opcional) e impuestos (alta y edición). */
 export function normalizeAdAgentData(
   input: Partial<AdAgentData> | null | undefined,
 ): AdAgentData {
+  // El sitio web es opcional; si viene, tiene que ser un link.
   const website = (input?.website ?? '').trim();
-  if (!URL_REGEX.test(website)) {
-    fail('Ingresá el sitio web oficial (tiene que empezar con http:// o https://).');
+  if (website && !URL_REGEX.test(website)) {
+    fail('El sitio web tiene que empezar con http:// o https://.');
   }
   const taxCondition = Object.values(AdAgentTaxCondition).find(
     (t) => t === input?.taxCondition,
@@ -61,7 +62,7 @@ export function normalizeCuit(value: string | null | undefined): string {
 }
 
 /**
- * Requisitos del alta de una cuenta Empresa / Agente: sitio web, foto,
+ * Requisitos del alta de una cuenta Empresa / Agente: sitio web (opcional), foto,
  * localización, descripción, CUIT y explicación de impuestos.
  */
 export function normalizeAdAgentRegistration(request: {

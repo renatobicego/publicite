@@ -383,7 +383,7 @@ export const getAdAgentProfileQuery = gql`
 
 export const updateMyAdAgentProfileMutation = gql`
   mutation UpdateMyAdAgentProfile(
-    $website: String!
+    $website: String
     $taxCondition: AdAgentTaxCondition!
     $taxNote: String!
   ) {

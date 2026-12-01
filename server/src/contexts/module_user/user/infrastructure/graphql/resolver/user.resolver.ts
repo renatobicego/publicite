@@ -113,14 +113,15 @@ export class UserResolver {
   })
   @UseGuards(ClerkAuthGuard)
   async updateMyAdAgentProfile(
-    @Args('website', { type: () => String }) website: string,
+    @Args('website', { type: () => String, nullable: true })
+    website: string | null,
     @Args('taxCondition', { type: () => AdAgentTaxCondition })
     taxCondition: AdAgentTaxCondition,
     @Args('taxNote', { type: () => String }) taxNote: string,
     @Context() context: { req: CustomContextRequestInterface },
   ): Promise<User_AdAgent_Graphql_Model> {
     return await this.userAdapter.updateAdAgent(context.req.userRequestId, {
-      website,
+      website: website ?? '',
       taxCondition,
       taxNote,
     });

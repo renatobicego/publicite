@@ -61,9 +61,9 @@ const AdAgentEditor = () => {
           <Input
             size="sm"
             label="Sitio web oficial"
+            placeholder="https://… (opcional)"
             value={website}
             onValueChange={setWebsite}
-            isRequired
           />
           <Select
             size="sm"
@@ -108,7 +108,9 @@ const AdAgentEditor = () => {
           labelClassname="md:w-1/4 md:my-2.5"
         >
           <DataItem asDiv className="flex-col items-start gap-1">
-            <span className="break-all">{profile.website}</span>
+            {profile.website && (
+              <span className="break-all">{profile.website}</span>
+            )}
             <span>{adAgentTaxLabel(profile.taxCondition)}</span>
             <span className="text-xs text-light-text whitespace-pre-line">
               {profile.taxNote}
