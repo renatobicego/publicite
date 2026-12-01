@@ -61,9 +61,10 @@ const PostsList = ({
           }
         />
         {!hideMap && (
-          <div className="flex pb-0.5">
-            <SelectManualLocationModal showAlways />
-          </div>
+          <SelectManualLocationModal
+            showAlways
+            buttonClassName="shrink-0 self-end"
+          />
         )}
       </div>
       <PostListLogic postType={postTypeVisited} />

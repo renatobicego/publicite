@@ -16,8 +16,11 @@ import PrimaryButton from "@/components/buttons/PrimaryButton";
 
 const SelectManualLocationModal = ({
   showAlways,
+  buttonClassName = "-ml-2.5 self-start",
 }: {
   showAlways?: boolean;
+  /** Margen y alineación del botón según dónde se ubica. */
+  buttonClassName?: string;
 }) => {
   const { manualLocation } = useLocation();
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -33,7 +36,7 @@ const SelectManualLocationModal = ({
           id="manual-location-button"
           aria-label="seleccionar ubicación manual"
           variant="light"
-          className="-ml-2.5 self-start max-w-full w-fit text-left"
+          className={`${buttonClassName} max-w-full w-fit text-left`}
           startContent={<FaMapMarkerAlt className="size-4" />}
         >
           <span className="w-full text-pretty">
