@@ -4,9 +4,11 @@ import { PostCategory } from "@/types/postTypes";
 import { useEffect, useState } from "react";
 import { toastifyError } from "../functions/toastify";
 
-const usePostCategories = () => {
+/** `enabled = false` no pide las categorías (p. ej. espacios publicitarios). */
+const usePostCategories = (enabled = true) => {
   const [categories, setCategories] = useState<PostCategory[]>([]);
   useEffect(() => {
+    if (!enabled) return;
     getCategories().then((data) => {
       if (data.error) {
         toastifyError(data.error);
@@ -14,7 +16,7 @@ const usePostCategories = () => {
       }
       setCategories(data);
     });
-  }, []);
+  }, [enabled]);
 
   return { categories, setCategories };
 };

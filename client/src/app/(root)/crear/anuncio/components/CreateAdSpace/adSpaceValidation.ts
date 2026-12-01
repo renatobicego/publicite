@@ -1,4 +1,4 @@
-import { mixed, object } from "yup";
+import { mixed, number, object } from "yup";
 import { AdSpaceData } from "@/types/postTypes";
 import { validateAdSpace } from "@/utils/data/adSpaces";
 import {
@@ -15,10 +15,17 @@ const adSpaceField = mixed<AdSpaceData>().test(
   }
 );
 
-export const adSpaceValidation = object({ adSpace: adSpaceField }).concat(
-  postValidation
-);
+// El precio es de referencia y puede quedar "a pactar" o sin precio.
+const referencePrice = number()
+  .optional()
+  .min(1, "El precio debe ser mayor a 1")
+  .max(200000000, "El precio debe ser menor a 200.000.000");
 
-export const adSpaceEditValidation = object({ adSpace: adSpaceField }).concat(
-  postEditValidation
-);
+// Sin categoría: el medio hace de categoría (el server la descarta).
+export const adSpaceValidation = postValidation
+  .omit(["category"])
+  .shape({ adSpace: adSpaceField, price: referencePrice });
+
+export const adSpaceEditValidation = postEditValidation
+  .omit(["category", "price"])
+  .shape({ adSpace: adSpaceField, price: referencePrice });

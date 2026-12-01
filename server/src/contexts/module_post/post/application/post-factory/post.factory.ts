@@ -6,7 +6,7 @@ import { PostGood } from '../../domain/entity/post-types/post.good.entity';
 import { PostService } from '../../domain/entity/post-types/post.service.entity';
 import { PostPetition } from '../../domain/entity/post-types/post.petition.entity';
 import { PostAdSpace } from '../../domain/entity/post-types/post.adspace.entity';
-import { normalizeAdSpace } from '../functions/adSpace';
+import { adSpaceReachFromGeo, normalizeAdSpace } from '../functions/adSpace';
 import { PostBehaviourType } from '../../domain/entity/enum/postBehaviourType.enum';
 import { Visibility } from '../../domain/entity/enum/post-visibility.enum';
 import { removeAccents_removeEmojisAndToLowerCase } from '../../domain/utils/normalice.data';
@@ -36,6 +36,8 @@ export class PostFactory implements PostFactoryInterface {
       // Los espacios publicitarios son siempre geolocalizados y públicos.
       post.postBehaviourType = PostBehaviourType.libre;
       post.visibility = { ...post.visibility, post: Visibility.public };
+      // No usan categorías: el medio hace de categoría.
+      post.category = [];
     }
     const visibilityNormalizated = {
       post: post.visibility.post.toLowerCase(),
@@ -124,7 +126,11 @@ export class PostFactory implements PostFactoryInterface {
         this.logger.log('We are creating an ad space post');
         return new PostAdSpace(
           postBase,
-          normalizeAdSpace(post.adSpace),
+          // La dirección y el alcance salen de la ubicación del anuncio.
+          normalizeAdSpace(
+            post.adSpace,
+            adSpaceReachFromGeo(post.adSpace?.medium, geoLocation),
+          ),
           post.frequencyPrice ?? FrequencyPrice.undefined,
           post.imagesUrls ?? [],
           postReviews,

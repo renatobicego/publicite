@@ -178,6 +178,7 @@ export type AdSpaceCoverage =
   | "province"
   | "region"
   | "country"
+  | "continent"
   | "international";
 
 /** Datos propios de un espacio publicitario. Ver `utils/data/adSpaces.ts`. */

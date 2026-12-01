@@ -45,15 +45,11 @@ const EditPostForm = ({
     setPrevAttachedFiles(postData.attachedFiles);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const { progress, submitFiles, deleteFiles, discardUploaded } = useUploadFiles(
-    newImages,
-    attachedFiles,
-    false,
-    true
-  );
+  const { progress, submitFiles, deleteFiles, discardUploaded } =
+    useUploadFiles(newImages, attachedFiles, false, true);
   const initialValues = getPostInitialValues(
     postData,
-    postType as "good" | "service" | "adspace"
+    postType as "good" | "service" | "adspace",
   );
 
   const handleSubmit = async (values: any, actions: FormikHelpers<any>) => {
@@ -63,7 +59,7 @@ const EditPostForm = ({
     ) {
       actions.setFieldError(
         "endDate",
-        "La fecha de finalización debe ser posterior a la fecha actual y no más de 1 año"
+        "La fecha de finalización debe ser posterior a la fecha actual y no más de 1 año",
       );
       actions.setSubmitting(false);
       return;
@@ -75,7 +71,7 @@ const EditPostForm = ({
     ) {
       actions.setFieldError(
         "imagesUrls",
-        "Por favor agrega al menos una imagen"
+        "Por favor agrega al menos una imagen",
       );
       actions.setSubmitting(false);
       return false;
@@ -87,13 +83,13 @@ const EditPostForm = ({
       values,
       actions,
       prevAttachedFilesDeleted,
-      submitFiles
+      submitFiles,
     );
     // check if there was an error
     if (!newValuesWithUrlFiles) {
       actions.setFieldError(
         "imagesUrls",
-        "Error al subir las imágenes. Por favor intenta de nuevo."
+        "Error al subir las imágenes. Por favor intenta de nuevo.",
       );
       actions.setSubmitting(false);
       return;
@@ -103,11 +99,11 @@ const EditPostForm = ({
     const resApi = await editPost(
       {
         ...newValuesWithUrlFiles,
-        category: [values.category],
+        category: isAdSpace ? [] : [values.category],
         ...(isAdSpace && { adSpace: adSpacePayload(values.adSpace) }),
       },
       postData._id,
-      postData.author.username
+      postData.author.username,
     );
     if (resApi.error) {
       // El server lo rechazó (ej. sin espacio): no dejar archivos huérfanos.
@@ -138,6 +134,23 @@ const EditPostForm = ({
       }
     >
       {({ isSubmitting, errors, values, setFieldValue, setValues }) => {
+        const endDateField = (
+          <Field
+            as={CustomDateInput}
+            name="endDate"
+            errorMessage={errors.endDate}
+            isInvalid={!!errors.endDate}
+            label="Fecha de Vencimiento"
+            aria-label="fecha de vencimiento"
+            isRequired
+            description="La fecha de vencimiento es la fecha en la que el anuncio se considera vencido. Luego podrá cambiarla o renovarla."
+            onChange={(value: CalendarDate) =>
+              setFieldValue("endDate", value ? value.toString() : "")
+            }
+            minValue={today(getLocalTimeZone())}
+            maxValue={today(getLocalTimeZone()).add({ years: 10 })}
+          />
+        );
         return (
           <Form className="w-full max-md:flex-col flex gap-4 items-start">
             <div className="flex flex-col gap-4 flex-1 max-md:w-full">
@@ -145,7 +158,7 @@ const EditPostForm = ({
                 files={newImages}
                 setFiles={setNewImages}
                 isVideoUploaded={values.imagesUrls.some((url) =>
-                  isVideo(url, true)
+                  isVideo(url, true),
                 )}
                 type={(isAdSpace ? "service" : postType) as any}
                 prevFilesCount={values.imagesUrls.length}
@@ -182,28 +195,45 @@ const EditPostForm = ({
                   postBehaviourType={postData.postBehaviourType}
                 />
               )}
-              {isAdSpace && <AdSpaceInputs />}
-              <TitleDescription errors={errors} setFieldValue={setFieldValue} />
-              <PriceCategory
-                errors={errors}
-                isService={postType === "service" || isAdSpace}
-              />
-              {postType === "good" && <Condition errors={errors} />}
-              <Field
-                as={CustomDateInput}
-                name="endDate"
-                errorMessage={errors.endDate}
-                isInvalid={!!errors.endDate}
-                label="Fecha de Vencimiento"
-                aria-label="fecha de vencimiento"
-                description="La fecha de vencimiento es la fecha en la que el anuncio se considera vencido. Luego podrá cambiarla o renovarla."
-                onChange={(value: CalendarDate) =>
-                  setFieldValue("endDate", value ? value.toString() : "")
-                }
-                minValue={today(getLocalTimeZone())}
-                maxValue={today(getLocalTimeZone()).add({ years: 10 })}
-              />
-              <Divider />
+              {isAdSpace ? (
+                <>
+                  {/* Primero lo obligatorio. El medio no cambia: la dirección
+                      y el alcance dependen de él. */}
+                  <AdSpaceInputs part="medium" canChangeMedium={false} />
+                  <TitleDescription
+                    errors={errors}
+                    setFieldValue={setFieldValue}
+                    isAdSpace
+                    only="title"
+                  />
+                  <AdSpaceInputs part="required" />
+                  {endDateField}
+                  <Divider />
+                  <h6>Más datos (opcionales)</h6>
+                  <TitleDescription
+                    errors={errors}
+                    setFieldValue={setFieldValue}
+                    isAdSpace
+                    only="description"
+                  />
+                  <PriceCategory errors={errors} isService isAdSpace />
+                  <AdSpaceInputs part="optional" />
+                </>
+              ) : (
+                <>
+                  <TitleDescription
+                    errors={errors}
+                    setFieldValue={setFieldValue}
+                  />
+                  <PriceCategory
+                    errors={errors}
+                    isService={postType === "service"}
+                  />
+                  {postType === "good" && <Condition errors={errors} />}
+                  {endDateField}
+                  <Divider />
+                </>
+              )}
               <AccordionInputs
                 errors={errors}
                 isEditing

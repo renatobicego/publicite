@@ -43,7 +43,7 @@ const EditPetitionForm = ({ postData }: { postData: Petition }) => {
   );
   const initialValues: EditPetitionFormValues = {
     attachedFiles: postData.attachedFiles,
-    category: postData.category[0]._id,
+    category: postData.category?.[0]?._id ?? "",
     description: postData.description,
     price: postData.price,
     postType: postData.postType,

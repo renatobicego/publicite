@@ -138,6 +138,10 @@ export interface PostRepositoryInterface {
   ): Promise<any>;
   /** Autor, fotos/videos y sus pesos (para el cupo de almacenamiento). */
   findPostTypeById(id: string): Promise<string | null>;
+  /** Tipo de anuncio y datos del espacio publicitario guardados (edición). */
+  findAdSpaceById(
+    id: string,
+  ): Promise<{ postType: string; adSpace?: any } | null>;
   findMediaInfo(id: string): Promise<{
     author: string;
     imagesUrls: string[];

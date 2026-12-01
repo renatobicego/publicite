@@ -23,7 +23,11 @@ import { deleteFilesService } from "@/app/server/uploadThing";
 import { CustomDateInput } from "@/components/inputs/CustomInputs";
 import AdSpaceInputs from "../CreateAdSpace/AdSpaceInputs";
 import { adSpaceValidation } from "../CreateAdSpace/adSpaceValidation";
-import { adSpacePayload, emptyAdSpace } from "@/utils/data/adSpaces";
+import {
+  adSpaceLocationTitle,
+  adSpacePayload,
+  emptyAdSpace,
+} from "@/utils/data/adSpaces";
 import { AdSpacePostValues } from "@/types/postTypes";
 
 const CreateService = ({
@@ -58,7 +62,8 @@ const CreateService = ({
     },
     postType: isAdSpace ? "adspace" : "service",
     visibility: {
-      post: postBehaviourType === "agenda" && !isAdSpace ? "contacts" : "public",
+      post:
+        postBehaviourType === "agenda" && !isAdSpace ? "contacts" : "public",
       socialMedia: "public",
     },
     ...(isAdSpace && {
@@ -73,13 +78,13 @@ const CreateService = ({
 
   const { progress, submitFiles, discardUploaded } = useUploadFiles(
     files,
-    attachedFiles
+    attachedFiles,
   );
   const router = useRouter();
 
   const handleSubmit = async (
     values: GoodPostValues,
-    actions: FormikHelpers<GoodPostValues>
+    actions: FormikHelpers<GoodPostValues>,
   ) => {
     if (!userCanPublishPost) {
       actions.setSubmitting(false);
@@ -91,7 +96,7 @@ const CreateService = ({
     ) {
       actions.setFieldError(
         "endDate",
-        "La fecha de finalización debe ser posterior a la fecha actual y no más de 1 año"
+        "La fecha de finalización debe ser posterior a la fecha actual y no más de 1 año",
       );
       actions.setSubmitting(false);
       return;
@@ -117,7 +122,7 @@ const CreateService = ({
       scope: values.geoLocation.scope ?? "radius",
       zoneLevel:
         values.geoLocation.scope === "zone"
-          ? values.geoLocation.zoneLevel ?? null
+          ? (values.geoLocation.zoneLevel ?? null)
           : null,
       areas: values.geoLocation.areas ?? null,
     };
@@ -132,12 +137,15 @@ const CreateService = ({
         ...values,
         geoLocation: dbLocation,
         attachedFiles,
-        category: [values.category],
+        // Los espacios publicitarios no tienen categoría (el medio hace de una).
+        category: isAdSpace ? [] : [values.category],
         ...(isAdSpace && {
-          adSpace: adSpacePayload((values as unknown as AdSpacePostValues).adSpace),
+          adSpace: adSpacePayload(
+            (values as unknown as AdSpacePostValues).adSpace,
+          ),
         }),
       },
-      userCanPublishPost
+      userCanPublishPost,
     );
     if (resApi.error) {
       // El server lo rechazó (ej. sin espacio): no dejar archivos huérfanos.
@@ -161,51 +169,32 @@ const CreateService = ({
       validationSchema={isAdSpace ? adSpaceValidation : serviceValidation}
     >
       {({ isSubmitting, errors, setFieldValue, values }) => {
-        return (
-          <Form className="flex flex-col gap-4">
-            {isAdSpace && (
-              <>
-                <p className="text-sm rounded-lg bg-warning-50 px-3 py-2">
-                  Publicás tu espacio para que las marcas te contacten.
-                  Soonpublicité genera el contacto, no realiza ventas: el precio
-                  es de referencia y la contratación la arreglás vos.
-                </p>
-                <AdSpaceInputs />
-                <Divider />
-              </>
-            )}
-            <TitleDescription errors={errors} setFieldValue={setFieldValue} />
-            <PriceCategory errors={errors} isService={true} />
-            <Field
-              as={CustomDateInput}
-              name="endDate"
-              errorMessage={errors.endDate}
-              isInvalid={!!errors.endDate}
-              label="Fecha de Vencimiento"
-              aria-label="fecha de vencimiento"
-              description="La fecha de vencimiento es la fecha en la que el anuncio se considera vencido. Luego podrá cambiarla o renovarla."
-              onChange={(value: CalendarDate) =>
-                setFieldValue("endDate", value ? value.toString() : "")
-              }
-              minValue={today(getLocalTimeZone())}
-              maxValue={today(getLocalTimeZone()).add({ years: 10 })}
-            />
-            <Divider />
-            <h6>
-              {isAdSpace
-                ? "¿Desde dónde se publica? El espacio se ve para quien esté dentro del radio que elijas."
-                : "Busque su ubicación o seleccionela en el mapa"}
-            </h6>
-            <PlacePicker
-              location={values.geoLocation}
-              setFieldValue={setFieldValue}
-              error={errors.geoLocation}
-            />
-            <AccordionInputs
-              errors={errors}
-              isService={true}
-              postBehaviourType={postBehaviourType}
-            />
+        const endDateField = (
+          <Field
+            as={CustomDateInput}
+            name="endDate"
+            errorMessage={errors.endDate}
+            isInvalid={!!errors.endDate}
+            label="Fecha de Vencimiento"
+            aria-label="fecha de vencimiento"
+            isRequired
+            description="La fecha de vencimiento es la fecha en la que el anuncio se considera vencido. Luego podrá cambiarla o renovarla."
+            onChange={(value: CalendarDate) =>
+              setFieldValue("endDate", value ? value.toString() : "")
+            }
+            minValue={today(getLocalTimeZone())}
+            maxValue={today(getLocalTimeZone()).add({ years: 10 })}
+          />
+        );
+        const placePicker = (
+          <PlacePicker
+            location={values.geoLocation}
+            setFieldValue={setFieldValue}
+            error={errors.geoLocation}
+          />
+        );
+        const submit = (
+          <>
             <RequiredFieldsMsg />
             <PrimaryButton
               isDisabled={isSubmitting || !userCanPublishPost}
@@ -226,6 +215,86 @@ const CreateService = ({
                   : "Por favor corrija los errores"}
               </p>
             )}
+          </>
+        );
+
+        if (isAdSpace) {
+          const medium = (values as unknown as AdSpacePostValues).adSpace
+            ?.medium;
+          const location = adSpaceLocationTitle(medium);
+          return (
+            <Form className="flex flex-col gap-4">
+              <p className="text-sm rounded-lg bg-warning-50 px-3 py-2">
+                Publicás tu espacio para que las marcas te contacten.
+                Soonpublicité genera el contacto, no realiza ventas: el precio
+                es de referencia y la contratación la arreglás vos.
+              </p>
+              {/* 1. Lo obligatorio: tipo de espacio, datos y ubicación. */}
+              <AdSpaceInputs part="medium" />
+              {medium ? (
+                <>
+                  <TitleDescription
+                    errors={errors}
+                    setFieldValue={setFieldValue}
+                    isAdSpace
+                    only="title"
+                  />
+                  <AdSpaceInputs part="required" />
+                  {endDateField}
+                  <Divider />
+                  <div className="flex flex-col gap-1">
+                    <h6>{location.title}</h6>
+                    <p className="text-xs text-default-500">{location.hint}</p>
+                  </div>
+                  {placePicker}
+
+                  {/* 2. Opcionales. */}
+                  <Divider />
+                  <div className="flex flex-col gap-1">
+                    <h6>Más datos (opcionales)</h6>
+                    <p className="text-xs text-default-500">
+                      Ayudan a que las marcas sepan qué ofrecés antes de
+                      contactarte.
+                    </p>
+                  </div>
+                  <TitleDescription
+                    errors={errors}
+                    setFieldValue={setFieldValue}
+                    isAdSpace
+                    only="description"
+                  />
+                  <PriceCategory errors={errors} isService isAdSpace />
+                  <AdSpaceInputs part="optional" />
+                  <AccordionInputs
+                    errors={errors}
+                    isService={true}
+                    postBehaviourType={postBehaviourType}
+                  />
+                  {submit}
+                </>
+              ) : (
+                <p className="text-sm text-default-500">
+                  Elegí el tipo de espacio para seguir.
+                </p>
+              )}
+            </Form>
+          );
+        }
+
+        return (
+          <Form className="flex flex-col gap-4">
+            <TitleDescription errors={errors} setFieldValue={setFieldValue} />
+            <PriceCategory errors={errors} isService={true} />
+            {endDateField}
+            <Divider />
+            <h6>Busque su ubicación o seleccionela en el mapa</h6>
+            {placePicker}
+            <AccordionInputs
+              errors={errors}
+              isService={true}
+              postBehaviourType={postBehaviourType}
+            />
+            {submit}
           </Form>
         );
       }}

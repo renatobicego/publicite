@@ -14,6 +14,8 @@ import { POST_AD_SPACES } from "./urls";
  * Cómo se ubica cada medio: un lugar físico (dirección), algo de internet
  * (link) o un área de cobertura. Mismas reglas que `AD_SPACE_REACH` y
  * `normalizeAdSpace` del server: si cambian, cambiar los dos.
+ * La dirección y el área no se cargan: el server las saca de la ubicación del
+ * anuncio (punto del mapa y "¿Dónde se ve?", `adSpaceReachFromGeo`).
  */
 export type AdSpaceReach = "place" | "online" | "area";
 
@@ -27,8 +29,16 @@ export interface AdSpaceMediumInfo {
   slug: string;
   icon: IconType;
   reach: AdSpaceReach;
-  /** Cómo se llama "el medio" en este caso (emisora, canal…). */
+  /**
+   * Cómo se llama "el medio" en este caso (radio, canal, empresa del cartel…).
+   * Es distinto del título del anuncio, que es lo que se ve en Explorar.
+   */
   mediaNameLabel: string;
+  /**
+   * El nombre del medio es el de la cuenta (businessName): no se pide. Mismo
+   * listado que `AD_SPACE_MEDIA_NAME_FROM_ACCOUNT` del server.
+   */
+  mediaNameFromAccount?: boolean;
   /** Campos propios del medio, en orden. */
   fields: AdSpaceField[];
   /** Obligatorios además del nombre y del alcance. */
@@ -62,7 +72,7 @@ export const AD_SPACE_MEDIUMS: AdSpaceMediumInfo[] = [
     slug: "tv",
     icon: FaTv,
     reach: "area",
-    mediaNameLabel: "Canal",
+    mediaNameLabel: "Nombre del canal",
     fields: ["program", "schedule"],
     required: [],
   },
@@ -72,7 +82,8 @@ export const AD_SPACE_MEDIUMS: AdSpaceMediumInfo[] = [
     slug: "via-publica",
     icon: FaSignsPost,
     reach: "place",
-    mediaNameLabel: "Nombre del espacio o empresa",
+    mediaNameLabel: "Empresa",
+    mediaNameFromAccount: true,
     fields: ["outdoorType", "dimensions", "illuminated"],
     required: ["outdoorType"],
   },
@@ -124,6 +135,7 @@ export const AD_SPACE_COVERAGE: { value: AdSpaceCoverage; label: string }[] = [
   { value: "province", label: "Provincia" },
   { value: "region", label: "Región (varias provincias)" },
   { value: "country", label: "País" },
+  { value: "continent", label: "Continente" },
   { value: "international", label: "Internacional" },
 ];
 
@@ -147,7 +159,7 @@ export const AD_SPACE_FIELD_LABEL: Record<AdSpaceField, string> = {
   coverageName: "Lugar del alcance",
   placeAddress: "Dirección",
   band: "Banda",
-  frequency: "Frecuencia",
+  frequency: "Dial",
   platform: "Plataforma",
   program: "Programa",
   schedule: "Horario",
@@ -197,7 +209,7 @@ export const AD_SPACE_FORMAT_SUGGESTIONS: Record<AdSpaceMedium, string[]> = {
   radio: ['Spot 30"', "Mención", "Auspicio de programa", "Entrevista"],
   streaming: ["Mención en vivo", "Placa", "Auspicio de programa"],
   tv: ['Spot 30"', "PNT (publicidad no tradicional)", "Zócalo", "Auspicio"],
-  outdoor: ["Mensual", "Quincenal", "Por día"],
+  outdoor: ["Cara simple", "Doble faz", "Pantalla rotativa", "Circuito de carteles"],
   newspaper: ["Página completa", "Media página", "Clasificado", "Banner web"],
   magazine: ["Página completa", "Media página", "Contratapa", "Nota"],
   influencer: ["Posteo", "Historia", "Reel / video", "Live"],
@@ -236,7 +248,10 @@ const isBlank = (v: unknown) =>
   v === "" ||
   (Array.isArray(v) && v.length === 0);
 
-/** Campos que se mandan al server según el medio (el resto se descarta). */
+/**
+ * Campos que se mandan al server según el medio (el resto se descarta). La
+ * dirección y el alcance no van: los arma el server con la ubicación.
+ */
 export const adSpacePayload = (data: AdSpaceData): AdSpaceData => {
   const info = adSpaceMediumOf(data.medium)!;
   const keys: AdSpaceField[] = [
@@ -245,10 +260,6 @@ export const adSpacePayload = (data: AdSpaceData): AdSpaceData => {
     "audience",
     "formats",
     "mediaUrl",
-    ...(info.reach === "area"
-      ? (["coverageArea", "coverageName"] as AdSpaceField[])
-      : []),
-    ...(info.reach === "place" ? (["placeAddress"] as AdSpaceField[]) : []),
     ...info.fields,
   ];
   const out: Record<string, unknown> = {};
@@ -273,11 +284,8 @@ export const validateAdSpace = (data?: AdSpaceData | null): string | null => {
   if (!data?.medium) return "Elegí el medio del espacio publicitario.";
   const info = adSpaceMediumOf(data.medium);
   if (!info) return "El medio no es válido.";
-  if (isBlank(data.mediaName?.trim())) return `Falta: ${info.mediaNameLabel}.`;
-  if (info.reach === "place" && isBlank(data.placeAddress?.trim()))
-    return "Falta la dirección del espacio.";
-  if (info.reach === "area" && isBlank(data.coverageArea))
-    return "Falta el alcance del medio.";
+  if (!info.mediaNameFromAccount && isBlank(data.mediaName?.trim()))
+    return `Falta: ${info.mediaNameLabel}.`;
   const url = data.mediaUrl?.trim();
   if (info.reach === "online" && !url)
     return "Falta el link al sitio o perfil.";
@@ -320,3 +328,28 @@ export interface AdAgentProfile {
   taxCondition: AdAgentTaxCondition;
   taxNote: string;
 }
+
+/**
+ * Título y ayuda de la sección del mapa en el alta: para vía pública el punto
+ * es el cartel; para radio, TV, diario y revista, "¿Dónde se ve?" es también
+ * el alcance del medio.
+ */
+export const adSpaceLocationTitle = (
+  medium?: AdSpaceMedium | null
+): { title: string; hint: string } => {
+  const reach = adSpaceMediumOf(medium)?.reach;
+  if (reach === "place")
+    return {
+      title: "¿Dónde está el cartel o la pantalla?",
+      hint: "Marcalo en el mapa: esa es la dirección que se muestra en el anuncio. Después elegí hasta dónde se ve el anuncio en Soon.",
+    };
+  if (reach === "area")
+    return {
+      title: "¿Desde dónde sale el medio y hasta dónde llega?",
+      hint: "Marcá en el mapa dónde está el medio. Lo que elijas en \"¿Dónde se ve?\" es también el alcance del medio que se muestra en el anuncio.",
+    };
+  return {
+    title: "¿Desde dónde publicás y quién ve el anuncio?",
+    hint: "Marcá tu ubicación en el mapa y elegí hasta dónde se ve el anuncio en Soon.",
+  };
+};

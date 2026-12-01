@@ -36,7 +36,11 @@ const GeoReachSelector = ({
   onRatioChange: (ratio: number) => void;
 }) => {
   const selected: Choice =
-    scope === "zone" && zoneLevel ? zoneLevel : scope === "world" ? "world" : "radius";
+    scope === "zone" && zoneLevel
+      ? zoneLevel
+      : scope === "world"
+        ? "world"
+        : "radius";
 
   const select = (choice: Choice) => {
     if (choice === "world" || choice === "radius") onChange(choice, null);
@@ -55,7 +59,9 @@ const GeoReachSelector = ({
       <div
         role="radiogroup"
         aria-label="Dónde se ve"
-        className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"
+        // Columnas según el ancho disponible (el formulario es angosto):
+        // nunca más chicas que lo que necesita "Continente".
+        className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2"
       >
         {CHOICES.map((choice, index) => {
           const isZone = choice !== "world" && choice !== "radius";
@@ -67,8 +73,8 @@ const GeoReachSelector = ({
                 : zoneNames[choice];
           const isDisabled = isZone && !isLoadingZones && !name;
           const isSelected = selected === choice;
-          // Disco: cada nivel más chico que el anterior.
-          const disc = 22 - Math.min(index, 5) * 3;
+          // Disco: cada nivel más chico que el anterior (el radio, punteado).
+          const disc = choice === "radius" ? 14 : 18 - Math.min(index, 5) * 2;
           return (
             <button
               key={choice}
@@ -77,25 +83,30 @@ const GeoReachSelector = ({
               aria-checked={isSelected}
               disabled={isDisabled}
               onClick={() => select(choice)}
-              className={`flex flex-col items-start gap-1 rounded-xl border-2 p-2 text-left transition-colors ${
+              className={`flex min-w-0 flex-col items-start gap-0.5 rounded-xl border-2 px-2.5 py-2 text-left transition-colors ${
                 isSelected
                   ? "border-primary bg-primary/5"
                   : "border-default-200 hover:border-default-400"
               } disabled:opacity-40 disabled:cursor-not-allowed`}
             >
-              <span className="flex items-center gap-1.5">
+              <span className="flex w-full min-w-0 items-center gap-1.5">
+                {/* Caja fija: los títulos quedan alineados aunque el disco cambie. */}
                 <span
                   aria-hidden
-                  className={`inline-block rounded-full border-2 ${
-                    choice === "radius"
-                      ? "border-dashed border-danger"
-                      : isSelected
-                        ? "border-primary bg-primary/20"
-                        : "border-default-400"
-                  }`}
-                  style={{ width: disc, height: disc }}
-                />
-                <span className="text-sm font-semibold">
+                  className="flex size-[18px] shrink-0 items-center justify-center"
+                >
+                  <span
+                    className={`inline-block rounded-full border-2 ${
+                      choice === "radius"
+                        ? "border-dashed border-danger"
+                        : isSelected
+                          ? "border-primary bg-primary/20"
+                          : "border-default-400"
+                    }`}
+                    style={{ width: disc, height: disc }}
+                  />
+                </span>
+                <span className="truncate text-sm font-semibold">
                   {choice === "world"
                     ? "Mundo"
                     : choice === "radius"
@@ -103,7 +114,7 @@ const GeoReachSelector = ({
                       : ZONE_LEVEL_LABEL[choice]}
                 </span>
               </span>
-              <span className="text-xs text-default-500 line-clamp-2">
+              <span className="w-full text-xs leading-snug text-default-500 line-clamp-2 break-words">
                 {name ?? (isLoadingZones ? "Buscando…" : "No disponible acá")}
               </span>
             </button>

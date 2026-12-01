@@ -109,9 +109,9 @@ const Data = async ({
         )}
         {priceToShow() && <h3 className="font-medium">{priceToShow()}</h3>}
         <div className="flex gap-2">
-          <CategoryChip>
-            {(post.category as any)[0] ? (post.category as any)[0].label : ""}
-          </CategoryChip>
+          {(post.category as any)?.[0]?.label && (
+            <CategoryChip>{(post.category as any)[0].label}</CategoryChip>
+          )}
           {post.postType === "petition" && <PetitionChip />}
           {post.postType === "adspace" && (
             <span className="rounded-full bg-warning-100 px-3 py-1 text-xs font-semibold text-warning-700">

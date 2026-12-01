@@ -3191,7 +3191,7 @@ type Mutation {
   """
   Edita el sitio web y los impuestos de la cuenta Empresa / Agente logueada.
   """
-  updateMyAdAgentProfile(website: String!, taxCondition: AdAgentTaxCondition!, taxNote: String!): User_AdAgent_Graphql_Model!
+  updateMyAdAgentProfile(website: String, taxCondition: AdAgentTaxCondition!, taxNote: String!): User_AdAgent_Graphql_Model!
 
   """
   Reemplaza las cuentas de cobro del usuario logueado. La primera es la predeterminada.
@@ -3879,6 +3879,7 @@ enum AdSpaceCoverage {
   province
   region
   country
+  continent
   international
 }
 

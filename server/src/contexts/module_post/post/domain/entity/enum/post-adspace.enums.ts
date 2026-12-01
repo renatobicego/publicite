@@ -24,6 +24,7 @@ export enum AdSpaceCoverage {
   province = 'province',
   region = 'region', // varias provincias
   country = 'country',
+  continent = 'continent',
   international = 'international',
 }
 
@@ -49,10 +50,19 @@ registerEnumType(AdSpaceEdition, { name: 'AdSpaceEdition' });
 
 /**
  * Cómo se ubica cada medio: un lugar físico (dirección), algo de internet
- * (link) o un área de cobertura (barrio, provincia, país…). Es aparte del
- * radio de publicación del anuncio (geolocalizado), que decide quién lo ve.
+ * (link) o un área de cobertura (barrio, provincia, país…). La dirección y el
+ * área NO se cargan aparte: salen de la ubicación del anuncio (el punto del
+ * mapa y "¿Dónde se ve?"), ver `adSpaceReachFromGeo`.
  */
 export type AdSpaceReach = 'place' | 'online' | 'area';
+
+/**
+ * Medios cuyo "nombre del medio" es la propia cuenta Empresa / Agente (el
+ * cartel lo comercializa el que publica): no se pide, se usa `businessName`.
+ */
+export const AD_SPACE_MEDIA_NAME_FROM_ACCOUNT: AdSpaceMedium[] = [
+  AdSpaceMedium.outdoor,
+];
 
 export const AD_SPACE_REACH: Record<AdSpaceMedium, AdSpaceReach> = {
   [AdSpaceMedium.radio]: 'area',

@@ -1462,17 +1462,22 @@ export class PostRepository implements PostRepositoryInterface {
       const today = new Date();
       const postById = await this.findPostById(id);
       if (!postById) return { post: null, recomended: [] };
-      const category = postById.category[0]._id ?? null;
+      const category = postById.category?.[0]?._id ?? null;
       const userLocation = postById.geoLocation.location.coordinates;
       // Recomendados: se miran desde el anuncio, con sus propias zonas.
       const viewerAreas = readGeoAreas(postById.geoLocation?.areas);
-      const query = {
+      const query: Record<string, any> = {
         isActive: true,
         endDate: { $gte: today },
         category: category,
         _id: { $ne: postById._id },
         postType: postById.postType,
       };
+      // Los espacios publicitarios no tienen categoría: se recomiendan por medio.
+      if (postById.postType === PostType.adspace) {
+        delete query.category;
+        query['adSpace.medium'] = postById.adSpace?.medium;
+      }
 
       const pipeline: any = [
         {
@@ -1635,6 +1640,16 @@ export class PostRepository implements PostRepositoryInterface {
   }
 
   /** Tipo de un anuncio (para reglas que dependen de él), o null si no existe. */
+  async findAdSpaceById(
+    id: string,
+  ): Promise<{ postType: string; adSpace?: any } | null> {
+    const doc: any = await this.postDocument
+      .findById(id)
+      .select('postType adSpace')
+      .lean();
+    return doc ? { postType: doc.postType, adSpace: doc.adSpace } : null;
+  }
+
   async findPostTypeById(id: string): Promise<string | null> {
     const doc: any = await this.postDocument
       .findById(id)

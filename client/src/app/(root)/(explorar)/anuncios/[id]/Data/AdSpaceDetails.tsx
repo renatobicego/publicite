@@ -35,20 +35,25 @@ const AdSpaceDetails = ({ post }: { post: AdSpacePost }) => {
     if (value !== null && value !== undefined && value !== "") rows.push({ label, value });
   };
 
-  push(info.mediaNameLabel, adSpace.mediaName);
+  // Vía pública: el nombre es el de la empresa, que ya está en los datos del agente.
+  if (!info.mediaNameFromAccount) push(info.mediaNameLabel, adSpace.mediaName);
   if (info.reach === "area") {
+    // Con zona: "Provincia (Mendoza)"; con radio sólo viene "25 km a la redonda".
     const area = adSpaceCoverageLabel(adSpace.coverageArea);
     push(
       "Alcance del medio",
-      area ? `${area}${adSpace.coverageName ? ` (${adSpace.coverageName})` : ""}` : null
+      area
+        ? `${area}${adSpace.coverageName ? ` (${adSpace.coverageName})` : ""}`
+        : adSpace.coverageName ?? null
     );
   }
-  if (info.reach === "place") push("Dirección", adSpace.placeAddress ?? null);
+  if (info.reach === "place")
+    push("Ubicación del cartel", adSpace.placeAddress ?? null);
   for (const field of info.fields) {
     if (field === "band" && adSpace.band) continue; // va junto a la frecuencia
     const label =
       field === "frequency" && adSpace.band
-        ? `Frecuencia (${adSpace.band})`
+        ? `Dial (${adSpace.band})`
         : AD_SPACE_FIELD_LABEL[field];
     push(label, formatValue(field, (adSpace as any)[field]));
   }

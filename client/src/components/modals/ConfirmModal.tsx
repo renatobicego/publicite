@@ -38,9 +38,14 @@ const ConfirmModal = ({
   }, [customOpen, onOpen]);
   return (
     <>
-      <Tooltip placement="bottom" content={tooltipMessage}>
-        {React.cloneElement(ButtonAction, { onPress: onOpen })}
-      </Tooltip>
+      {/* Sin botón propio (<></>, se abre con customOpen) no hay tooltip: en
+          React 19.3 el ref de un Fragment no es un elemento y el Tooltip de
+          NextUI rompe al medirlo con ResizeObserver. */}
+      {ButtonAction.type !== React.Fragment && (
+        <Tooltip placement="bottom" content={tooltipMessage}>
+          {React.cloneElement(ButtonAction, { onPress: onOpen })}
+        </Tooltip>
+      )}
       <Modal
         radius="lg"
         className="p-2"

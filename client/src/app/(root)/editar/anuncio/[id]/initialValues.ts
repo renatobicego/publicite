@@ -17,7 +17,8 @@ export const getPostInitialValues = (
   > = {
     attachedFiles: postData.attachedFiles,
     // author: postData.author._id,
-    category: postData.category[0]._id,
+    // Los espacios publicitarios no tienen categoría.
+    category: postData.category?.[0]?._id ?? "",
     description: postData.description,
     price: postData.price,
     postType: postData.postType,

@@ -30,6 +30,7 @@ import {
 import { VisibilityEnum } from '../../domain/entity/models_graphql/HTTP-REQUEST/post.update.request';
 import { PostComment } from '../../domain/entity/postComment.entity';
 import { normalizeAdSpace } from '../functions/adSpace';
+import { AD_SPACE_MEDIA_NAME_FROM_ACCOUNT } from '../../domain/entity/enum/post-adspace.enums';
 import {
   mergePostMediaSizes,
   sumMediaSizes,
@@ -124,6 +125,16 @@ export class PostService implements PostServiceInterface {
     // Espacios publicitarios: sólo las cuentas Empresa / Agente.
     if (postType === PostType.adspace) {
       await this.assertAdAgent(post.author);
+      // Vía pública: el nombre es el de la empresa con la que se registró.
+      if (
+        AD_SPACE_MEDIA_NAME_FROM_ACCOUNT.includes(post.adSpace?.medium as any)
+      ) {
+        const profile = await this.userService.getAdAgentProfile(post.author);
+        post.adSpace = {
+          ...post.adSpace,
+          mediaName: profile?.businessName ?? '',
+        } as any;
+      }
     }
     const postFactory = PostFactory.getInstance(this.logger);
     const postMapped = postFactory.createPost(postType as PostType, post);
@@ -583,13 +594,28 @@ export class PostService implements PostServiceInterface {
   ): Promise<any> {
     const { mediaSizes: incoming, ...fields } = postUpdate;
     if (postType === PostType.adspace) {
-      const storedType = await this.postRepository.findPostTypeById(id);
-      if (storedType !== PostType.adspace) {
+      const stored = await this.postRepository.findAdSpaceById(id);
+      if (stored?.postType !== PostType.adspace) {
         throw new BadRequestException('El anuncio no es un espacio publicitario');
       }
       if (fields.adSpace !== undefined) {
-        fields.adSpace = normalizeAdSpace(fields.adSpace);
+        // La dirección y el alcance salen de la ubicación, que no se edita:
+        // se conservan los guardados (y el medio no cambia).
+        const kept = stored.adSpace ?? {};
+        fields.adSpace = normalizeAdSpace({
+          ...fields.adSpace,
+          medium: kept.medium ?? fields.adSpace?.medium,
+          // Vía pública: el nombre sale de la cuenta, no del formulario.
+          ...(AD_SPACE_MEDIA_NAME_FROM_ACCOUNT.includes(kept.medium) && {
+            mediaName: kept.mediaName,
+          }),
+          placeAddress: kept.placeAddress ?? null,
+          coverageArea: kept.coverageArea ?? null,
+          coverageName: kept.coverageName ?? null,
+        });
       }
+      // No usan categorías: el medio hace de categoría.
+      fields.category = [];
       // Siempre público (geolocalizado).
       if (fields.visibility) {
         fields.visibility = { ...fields.visibility, post: Visibility.public };

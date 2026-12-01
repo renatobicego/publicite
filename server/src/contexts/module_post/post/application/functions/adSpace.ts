@@ -1,4 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
+import { GeoReachScope, GeoZoneLevel } from 'src/contexts/module_shared/geo-reach/geo-reach.enums';
+import { GeoAreas } from 'src/contexts/module_shared/geo-reach/geo-reach';
 import {
   AD_SPACE_REACH,
   AdSpaceBand,
@@ -70,13 +72,12 @@ const MEDIUM_REQUIRED: Record<AdSpaceMedium, (keyof AdSpaceData)[]> = {
 const FIELD_LABEL: Partial<Record<keyof AdSpaceData, string>> = {
   mediaName: 'el nombre del medio',
   band: 'la banda (AM o FM)',
-  frequency: 'la frecuencia',
+  frequency: 'el dial',
   platform: 'la plataforma',
   outdoorType: 'el tipo de soporte',
   edition: 'la edición (papel, digital o ambas)',
   networks: 'al menos una red social',
-  coverageArea: 'el alcance del medio',
-  placeAddress: 'la dirección del espacio',
+  placeAddress: 'la ubicación del cartel en el mapa',
   mediaUrl: 'el link al sitio o perfil',
 };
 
@@ -128,12 +129,61 @@ const isEmpty = (value: unknown) =>
   value === '' ||
   (Array.isArray(value) && value.length === 0);
 
+const ZONE_TO_COVERAGE: Record<GeoZoneLevel, AdSpaceCoverage> = {
+  [GeoZoneLevel.neighborhood]: AdSpaceCoverage.neighborhood,
+  [GeoZoneLevel.city]: AdSpaceCoverage.city,
+  [GeoZoneLevel.province]: AdSpaceCoverage.province,
+  [GeoZoneLevel.country]: AdSpaceCoverage.country,
+  [GeoZoneLevel.continent]: AdSpaceCoverage.continent,
+};
+
+/**
+ * La dirección del cartel (vía pública) y el alcance del medio (radio, TV,
+ * diario, revista) salen de la ubicación del anuncio, no se cargan aparte:
+ * - dirección = la del punto del mapa;
+ * - alcance = lo elegido en "¿Dónde se ve?" (zona → ese nivel y su nombre,
+ *   mundo → internacional, radio → "N km a la redonda").
+ * Se usa en el alta (la ubicación de un anuncio no se edita).
+ */
+export function adSpaceReachFromGeo(
+  medium: unknown,
+  geo: {
+    description?: string | null;
+    ratio?: number | null;
+    scope?: GeoReachScope | null;
+    zoneLevel?: GeoZoneLevel | null;
+    areas?: GeoAreas | null;
+  },
+): Partial<AdSpaceData> {
+  const reach = AD_SPACE_REACH[medium as AdSpaceMedium];
+  if (reach === 'place') {
+    return { placeAddress: geo.description?.trim() || null };
+  }
+  if (reach !== 'area') return {};
+  if (geo.scope === GeoReachScope.world) {
+    return { coverageArea: AdSpaceCoverage.international, coverageName: null };
+  }
+  if (geo.scope === GeoReachScope.zone && geo.zoneLevel) {
+    return {
+      coverageArea: ZONE_TO_COVERAGE[geo.zoneLevel] ?? null,
+      coverageName: geo.areas?.[geo.zoneLevel]?.name ?? null,
+    };
+  }
+  const km = Math.round((geo.ratio ?? 0) / 1000);
+  return { coverageArea: null, coverageName: km ? `${km} km a la redonda` : null };
+}
+
 /**
  * Valida y limpia los datos del espacio según el medio. Lo usan el alta y la
- * edición; los campos que no son del medio se descartan.
+ * edición; los campos que no son del medio se descartan. `fromGeo` (alta)
+ * pisa la dirección y el alcance con los de la ubicación del anuncio.
  */
-export function normalizeAdSpace(input: Partial<AdSpaceData> | null | undefined): AdSpaceData {
+export function normalizeAdSpace(
+  input: Partial<AdSpaceData> | null | undefined,
+  fromGeo?: Partial<AdSpaceData>,
+): AdSpaceData {
   if (!input) fail('Faltan los datos del espacio publicitario.');
+  if (fromGeo) input = { ...input, ...fromGeo };
   const medium = oneOf(input!.medium, AdSpaceMedium, 'El medio');
   if (!medium) fail('Elegí el medio del espacio publicitario.');
   const m = medium as AdSpaceMedium;
@@ -176,10 +226,11 @@ export function normalizeAdSpace(input: Partial<AdSpaceData> | null | undefined)
     all.followers = f;
   }
 
-  // Alcance según el medio: dirección, link o área de cobertura.
+  // Alcance según el medio: dirección (del mapa), link o área. El área puede
+  // quedar vacía (alcance por radio: va en coverageName).
   const reach = AD_SPACE_REACH[m];
   const reachRequired: (keyof AdSpaceData)[] =
-    reach === 'place' ? ['placeAddress'] : reach === 'online' ? ['mediaUrl'] : ['coverageArea'];
+    reach === 'place' ? ['placeAddress'] : reach === 'online' ? ['mediaUrl'] : [];
 
   const required: (keyof AdSpaceData)[] = [
     'mediaName',
