@@ -16,7 +16,7 @@ const AdSpacesList = ({ medium }: { medium?: AdSpaceMedium }) => {
         <h2>
           Espacios publicitarios{info ? ` - ${info.label}` : ""}
         </h2>
-        <p className="text-sm text-default-600">
+        <p className="text-sm text-default-600 max-w-3xl">
           Radios, canales, carteles, diarios, revistas e influencers que
           ofrecen su espacio. Soonpublicité te pone en contacto con el
           anunciante: la contratación y el pago se arreglan directamente con

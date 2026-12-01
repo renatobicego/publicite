@@ -288,16 +288,29 @@ const SolapasTabs = () => {
   const filterByLogin = <T extends { requiresLogin?: boolean }>(tabs: T[]) =>
     tabs.filter((tab) => !tab.requiresLogin || userIdLogged);
 
+  // Subrayado de la solapa activa con el color de la app (clases fijas para
+  // que Tailwind las genere).
+  const SUB_TAB_CURSOR = {
+    anuncios: "bg-[#F0931A]",
+    producciones: "bg-[#8B008B]",
+    social: "bg-[#1ACCF0]",
+  } as const;
+
   const renderSubTabs = (
     subTabs: typeof postsSubTabs,
-    ariaLabel: string
+    ariaLabel: string,
+    app: keyof typeof SUB_TAB_CURSOR = "anuncios"
   ) => (
     <Tabs
       classNames={{
-        panel: "p-0",
-        tabList: "max-md:gap-0 p-0",
-        tab: "max-md:text-xs",
-        tabContent: "max-md:text-xs",
+        // Aire entre las solapas y el contenido.
+        panel: "p-0 pt-6",
+        // Línea gris de base: el subrayado de color se apoya sobre ella.
+        tabList:
+          "max-md:gap-0 p-0 w-full border-b border-default-200 rounded-none",
+        tab: "max-md:text-xs h-11",
+        tabContent: "max-md:text-xs group-data-[selected=true]:font-semibold",
+        cursor: `${SUB_TAB_CURSOR[app]} h-[3px] rounded-full w-full`,
         base: "max-w-full overflow-x-auto",
       }}
       aria-label={ariaLabel}
@@ -396,7 +409,11 @@ const SolapasTabs = () => {
       icon: FaBook,
       color: MAGENTA,
       isActive: isProductionsActive,
-      component: renderSubTabs(visibleProductionsSubTabs, "Producciones"),
+      component: renderSubTabs(
+        visibleProductionsSubTabs,
+        "Producciones",
+        "producciones"
+      ),
     },
     {
       // "Social" agrupa las sub-solapas. Navega a la sub-solapa activa.
@@ -411,7 +428,7 @@ const SolapasTabs = () => {
       icon: FaUsers,
       color: CYAN,
       isActive: isSocialActive,
-      component: renderSubTabs(visibleSocialSubTabs, "Social"),
+      component: renderSubTabs(visibleSocialSubTabs, "Social", "social"),
     },
   ];
 

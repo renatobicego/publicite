@@ -50,15 +50,22 @@ const PostsList = ({
   return (
     <section className="w-full flex-col flex gap-4 items-start">
       <h2>{titleToShow()}</h2>
-      <SelectPostType
-        postType={
-          "postType" in postTypeVisited &&
-          !(postTypeVisited.postType === "libre")
-            ? (postTypeVisited.postType as PostType)
-            : "all"
-        }
-      />
-      {!hideMap && <SelectManualLocationModal showAlways />}
+      {/* Filtros en una fila: tipo de anuncio y ubicación. */}
+      <div className="flex w-full flex-wrap items-end gap-x-6 gap-y-2">
+        <SelectPostType
+          postType={
+            "postType" in postTypeVisited &&
+            !(postTypeVisited.postType === "libre")
+              ? (postTypeVisited.postType as PostType)
+              : "all"
+          }
+        />
+        {!hideMap && (
+          <div className="flex pb-0.5">
+            <SelectManualLocationModal showAlways />
+          </div>
+        )}
+      </div>
       <PostListLogic postType={postTypeVisited} />
     </section>
   );
