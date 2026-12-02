@@ -202,12 +202,13 @@ function GroupView({
   return (
     <div className="flex flex-col gap-4 w-full">
       <GroupHeader group={group} />
-      <PaidSummary group={group} />
+      <PaidSummary group={group} onChange={onChange} />
       <FriendGroupMockActions groupId={group._id} status={group.status} onDone={onChange} />
       <Card shadow="sm">
         <CardBody className="flex flex-col gap-3 p-4 sm:p-5">
           <MembersList group={group} onChange={onChange} />
-          <LeaveButton group={group} onChange={onChange} />
+          {/* Quien paga corta el débito desde el resumen ("Dejar de pagar"). */}
+          {!group.isPayer && <LeaveButton group={group} onChange={onChange} />}
         </CardBody>
       </Card>
     </div>
@@ -446,7 +447,13 @@ function SummaryStep({ group, go }: { group: FriendGroup; go: (step: number) => 
   );
 }
 
-function PaidSummary({ group }: { group: FriendGroup }) {
+function PaidSummary({
+  group,
+  onChange,
+}: {
+  group: FriendGroup;
+  onChange: () => Promise<void>;
+}) {
   const pricing = group.pricing;
   return (
     <Card shadow="sm" className="bg-default-50">
@@ -491,10 +498,15 @@ function PaidSummary({ group }: { group: FriendGroup }) {
             {money(pricing.pricePerMember)}, {pricing.discountPercent} % de descuento).
           </p>
         )}
-        {group.isPayer && group.status === "active" && group.mpPreapprovalId && (
-          <Link href={`/cambiar-metodo-pago/${group.mpPreapprovalId}`} size="sm">
-            Cambiar la tarjeta del débito
-          </Link>
+        {group.isPayer && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {group.status === "active" && group.mpPreapprovalId && (
+              <Link href={`/cambiar-metodo-pago/${group.mpPreapprovalId}`} size="sm">
+                Cambiar la tarjeta del débito
+              </Link>
+            )}
+            <LeaveButton group={group} onChange={onChange} />
+          </div>
         )}
       </CardBody>
     </Card>
@@ -860,6 +872,9 @@ function LeaveButton({
   const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
   const [busy, setBusy] = useState(false);
   const paid = group.status !== "forming";
+  // Quien paga un grupo ya pagado "deja de pagar": es lo mismo que bajarse
+  // (se da de baja el débito y el plan termina para todos), dicho para él.
+  const stopPaying = paid && group.isPayer;
 
   const leave = async () => {
     setBusy(true);
@@ -870,25 +885,44 @@ function LeaveButton({
       return;
     }
     onClose();
-    toastifySuccess(paid ? "Te bajaste: el plan del grupo se canceló." : "Saliste del grupo.");
+    toastifySuccess(
+      stopPaying
+        ? "Listo: dimos de baja el débito y el plan del grupo terminó."
+        : paid
+          ? "Te bajaste: el plan del grupo se canceló."
+          : "Saliste del grupo."
+    );
     await onChange();
   };
+
+  const title = stopPaying ? "Dejar de pagar el plan" : "Salir del grupo";
 
   return (
     <>
       <Button
-        variant="light"
+        variant={stopPaying ? "bordered" : "light"}
         color="danger"
+        size={stopPaying ? "sm" : "md"}
+        radius={stopPaying ? "full" : undefined}
         className="self-start"
         onPress={onOpen}
       >
-        Salir del grupo
+        {title}
       </Button>
       <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
         <ModalContent>
-          <ModalHeader>Salir del grupo</ModalHeader>
+          <ModalHeader>{title}</ModalHeader>
           <ModalBody>
-            {paid ? (
+            {stopPaying ? (
+              <p className="text-sm">
+                Damos de baja el débito automático en MercadoPago y{" "}
+                <strong>no se te cobra más</strong>. El plan {group.planReason} se
+                termina ahora para los{" "}
+                {group.members.filter((member) => member.status === "accepted").length}{" "}
+                miembros del grupo (vos
+                incluido) y todos vuelven al plan gratuito.
+              </p>
+            ) : paid ? (
               <p className="text-sm">
                 <strong>Se cancela el plan para todos.</strong> El grupo ya está
                 pagado: si te bajás, se da de baja el débito y nadie del grupo
@@ -908,7 +942,7 @@ function LeaveButton({
               Cancelar
             </Button>
             <Button color="danger" isLoading={busy} onPress={leave}>
-              {paid ? "Bajarme y cancelar para todos" : "Salir"}
+              {stopPaying ? "Dejar de pagar" : paid ? "Bajarme y cancelar para todos" : "Salir"}
             </Button>
           </ModalFooter>
         </ModalContent>

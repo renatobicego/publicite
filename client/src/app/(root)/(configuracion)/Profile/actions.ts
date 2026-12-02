@@ -129,11 +129,17 @@ export const getSubscriptions = async (userId: string) => {
       return;
     }
     // El extra temporal de un cambio de plan apunta al plan viejo: nunca es el plan actual.
-    const accountType = subscriptions?.find(
-      (subscription: Subscription) =>
-        !subscription.subscriptionPlan.isPack &&
-        subscription.kind !== "carryover"
-    );
+    const plans: Subscription[] =
+      subscriptions?.filter(
+        (subscription: Subscription) =>
+          !subscription.subscriptionPlan.isPack &&
+          subscription.kind !== "carryover"
+      ) || [];
+    // El Gratis lo tienen todas las cuentas y suele venir primero: si además hay
+    // un plan pago (propio, de Hacete Amigo o regalado), ése es el que se muestra.
+    const accountType =
+      plans.find((subscription) => !subscription.subscriptionPlan.isFree) ??
+      plans[0];
     const postsPacks =
       subscriptions?.filter(
         (subscription: Subscription) => subscription.subscriptionPlan.isPack

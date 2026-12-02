@@ -1,7 +1,7 @@
 import BackButton from "@/components/buttons/BackButton";
 import { Divider, Image, Link } from "@nextui-org/react";
 
-const Details = ({ subscriptionPlan }: { subscriptionPlan: any }) => {
+const Details = ({ title }: { title: string }) => {
   return (
     <div
       className="flex-1 flex flex-col justify-start items-start gap-4
@@ -21,7 +21,7 @@ const Details = ({ subscriptionPlan }: { subscriptionPlan: any }) => {
         <p className="text-sm">Publicité</p>
       </div>
       <h1 className="text-xl md:text-2xl xl:text-3xl font-medium text-light-text">
-        Cambiar Método de Pago - {subscriptionPlan.reason}
+        Cambiar Método de Pago - {title}
       </h1>
       <div className="flex gap-4 lg:pr-16">
         <Image
@@ -33,7 +33,7 @@ const Details = ({ subscriptionPlan }: { subscriptionPlan: any }) => {
         />
         <div className="flex flex-col gap-2">
           <h2 className="text-lg font-medium">
-            Plan de Suscripción {subscriptionPlan.reason}
+            Plan de Suscripción {title}
           </h2>
 
           <p className="text-sm text-gray-600 mb-2">
