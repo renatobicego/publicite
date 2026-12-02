@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Firebase Storage de Soonpublicité (ver plan-migracion-uploadthing-a-firebase-storage.md).
+// Lectura pública de lo subido por la app (paridad con UploadThing: URL no adivinable).
+// Nadie escribe desde el navegador con el SDK: el server (Admin SDK) abre las sesiones
+// de subida reanudables, que no pasan por estas reglas.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /fb/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

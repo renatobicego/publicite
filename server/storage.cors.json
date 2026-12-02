@@ -1,0 +1,21 @@
+[
+  {
+    "origin": [
+      "https://soonpublicite.com",
+      "https://www.soonpublicite.com",
+      "https://soonpublicite.vercel.app",
+      "https://soonpublicitedev.vercel.app",
+      "http://localhost:3000"
+    ],
+    "method": ["GET", "HEAD", "PUT"],
+    "responseHeader": [
+      "Content-Type",
+      "Content-Length",
+      "Content-Range",
+      "Range",
+      "Location",
+      "x-goog-resumable"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

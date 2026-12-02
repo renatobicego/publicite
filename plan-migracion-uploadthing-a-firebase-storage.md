@@ -28,6 +28,14 @@
 
 ## 1. Infraestructura (antes de tocar código)
 
+> **Estado al 2026-12-02 — se hizo directo en prod (no en QA):**
+> - Bucket `publicite-2bf22.firebasestorage.app`, región **us-central1** (la de las Functions; entra en la capa sin costo de Firebase). La región no se puede cambiar.
+> - Reglas de `server/storage.rules` publicadas (`firebase deploy --only storage --project publicite-2bf22`). CORS de `server/storage.cors.json` aplicado al bucket. Probado: lectura pública de `fb/` con CORS OK, fuera de `fb/` 403, escritura anónima 403.
+> - La cuenta de servicio de las Functions (`500114394304-compute@…`) ya tiene `roles/editor`, que cubre crear, leer y borrar objetos: no hizo falta tocar IAM.
+> - **Variables renombradas:** Firebase Functions no acepta variables que empiecen con `FIREBASE_` (prefijo reservado; el deploy falla). Se usan `FILE_STORAGE_BUCKET`, `FILE_STORAGE_ALLOWED_ORIGINS` y, en el cliente, `NEXT_PUBLIC_FILE_STORAGE_BUCKET`. Cargadas en `server/.env`, `.env.qa`, `.env.publicite-2bf22` y `client/.env.local`. **Falta cargar `NEXT_PUBLIC_FILE_STORAGE_BUCKET` en Vercel.**
+> - El ambiente QA (`publicite-qa`) no tiene bucket: el `npm run dev` local también sube al bucket de prod. Las cuentas de servicio de QA no tienen acceso a él.
+> - **Credenciales locales:** cuenta de servicio `file-storage-local@publicite-2bf22.iam.gserviceaccount.com` con `roles/storage.objectAdmin` **sólo sobre el bucket** (nada del resto del proyecto). Su clave va fuera del repo y se apunta con `GOOGLE_APPLICATION_CREDENTIALS` en `server/.env.qa` (nunca en `.env` ni en `.env.publicite-*`, que se despliegan). Cada dev genera la suya desde IAM › Cuentas de servicio › Claves. Probado con `firebase-admin`: `createResumableUpload` con `origin`, `PUT` con CORS, `getMetadata` (peso real) y `delete`.
+
 1. **Habilitar Storage** en los proyectos de Firebase de QA y prod (bucket por defecto `<proyecto>.firebasestorage.app` o `<proyecto>.appspot.com`, el que muestre la consola).
 2. **Permisos de la cuenta de servicio** de Cloud Functions sobre el bucket:
    - `roles/storage.objectAdmin` (crear sesiones, leer metadata, borrar).
@@ -65,11 +73,11 @@
 
    | Dónde | Variable | Valor |
    |---|---|---|
-   | server (`.env.qa`, `.env.publicite-qa`, `.env.publicite-2bf22`) | `FIREBASE_STORAGE_BUCKET` | nombre del bucket |
-   | server | `FIREBASE_STORAGE_ALLOWED_ORIGINS` | orígenes del cliente separados por coma (se pasa como `origin` a la sesión para que GCS devuelva CORS en el `PUT`) |
+   | server (`.env.qa`, `.env.publicite-qa`, `.env.publicite-2bf22`) | `FILE_STORAGE_BUCKET` | nombre del bucket |
+   | server | `FILE_STORAGE_ALLOWED_ORIGINS` | orígenes del cliente separados por coma (se pasa como `origin` a la sesión para que GCS devuelva CORS en el `PUT`) |
    | server | `FILE_STORAGE_PROVIDER` | `firebase` (default) \| `uploadthing` — interruptor para volver atrás (ver §8) |
    | server | `UPLOADTHING_FILE_URL` | **se mantiene** (archivos viejos) |
-   | client (`.env.local` y Vercel/hosting) | `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | nombre del bucket (para armar URLs) |
+   | client (`.env.local` y Vercel/hosting) | `NEXT_PUBLIC_FILE_STORAGE_BUCKET` | nombre del bucket (para armar URLs) |
    | client | `NEXT_PUBLIC_UPLOADTHING_URL`, `UPLOADTHING_TOKEN` | **se mantienen** (mostrar y borrar archivos viejos) |
 
    En local (`npm run dev`, `NODE_ENV=qa`) el Admin SDK necesita credenciales: `GOOGLE_APPLICATION_CREDENTIALS` apuntando a una cuenta de servicio de **QA** (no commitear el JSON) o `gcloud auth application-default login`. Desplegado en Functions usa las credenciales por defecto.
@@ -121,7 +129,7 @@ Registrar `FileStorageModule` en el `AppModule` y exportar el servicio para que 
 
 ### 3.1 Inicialización de firebase-admin
 
-- Si ya hay un `initializeApp()` en el bootstrap, reutilizarlo; si no, inicializar en el adapter con `initializeApp({ storageBucket: process.env.FIREBASE_STORAGE_BUCKET })` protegido con `getApps().length`.
+- Si ya hay un `initializeApp()` en el bootstrap, reutilizarlo; si no, inicializar en el adapter con `initializeApp({ storageBucket: process.env.FILE_STORAGE_BUCKET })` protegido con `getApps().length`.
 - `getStorage().bucket()` para el bucket.
 
 ### 3.2 Reglas por uso (reemplazan a `client/src/app/api/uploadthing/core.ts`)
@@ -186,7 +194,7 @@ type Mutation {
 **`createUploadSession`**
 1. Valida `purpose` (admin si corresponde), `contentType` contra la lista del uso y `size` contra el tope del tipo. Error en español: `"El archivo supera el tamaño máximo permitido"` / `"Tipo de archivo no soportado"` (son los textos que muestra hoy `useProductionUpload`).
 2. Arma el path (§2) con `crypto.randomUUID()`.
-3. `bucket.file(path).createResumableUpload({ origin, metadata: { contentType, metadata: { uploadedBy: mongoId, purpose, originalName } } })`. `origin` = el `Origin` del request si está en `FIREBASE_STORAGE_ALLOWED_ORIGINS` (si no, rechazar).
+3. `bucket.file(path).createResumableUpload({ origin, metadata: { contentType, metadata: { uploadedBy: mongoId, purpose, originalName } } })`. `origin` = el `Origin` del request si está en `FILE_STORAGE_ALLOWED_ORIGINS` (si no, rechazar).
 4. Devuelve `{ key, uploadUrl, publicUrl }`.
 
 **`confirmUpload`** (se llama después del `PUT`)
@@ -234,7 +242,7 @@ type Mutation {
 
 **`client/src/utils/functions/fileUrl.ts`**
 ```ts
-const FIREBASE_BUCKET = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET as string;
+const FIREBASE_BUCKET = process.env.NEXT_PUBLIC_FILE_STORAGE_BUCKET as string;
 const UPLOADTHING_URL = process.env.NEXT_PUBLIC_UPLOADTHING_URL as string;
 
 export const isFirebaseKey = (key: string) => key.startsWith("fb/");
