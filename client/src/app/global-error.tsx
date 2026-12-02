@@ -11,7 +11,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    // global-error must include html and body tags
+    // global-error must include html and body tags -
     <html>
       <body className="flex flex-col items-center w-screen h-screen">
         <ErrorCard
