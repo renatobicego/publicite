@@ -33,6 +33,7 @@ import { GiveawayModule } from './contexts/module_giveaway/giveaway/infrastructu
 import { ValuacionModule } from './contexts/module_user/valuacion/infrastructure/module/valuacion.module';
 import { MatchModule } from './contexts/module_user/match/infrastructure/module/match.module';
 import { ProductionModule } from './contexts/module_production/production/infraestructure/module/production.module';
+import { CubitoRunModule } from './contexts/module_game/cubitoRun/infraestructure/module/cubito-run.module';
 
 @Module({
   imports: [
@@ -72,6 +73,7 @@ import { ProductionModule } from './contexts/module_production/production/infrae
     ValuacionModule,
     MatchModule,
     ProductionModule,
+    CubitoRunModule,
   ],
   providers: [
     {

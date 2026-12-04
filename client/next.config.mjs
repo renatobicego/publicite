@@ -11,10 +11,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        // El juego usa rutas relativas (manifest, sw.js, íconos, música): tiene
-        // que abrirse desde /cubito-run/index.html, no desde /cubito-run.
+        // Entrada al juego: /api/cubito-run/jugar le pasa la cuenta de Soon si
+        // hay sesión y abre /cubito-run/index.html (el juego usa rutas
+        // relativas: tiene que abrirse ahí, no desde /cubito-run).
         source: "/cubito-run",
-        destination: "/cubito-run/index.html",
+        destination: "/api/cubito-run/jugar",
         permanent: false,
       },
     ];

@@ -1,43 +1,32 @@
+import NextImage from "next/image";
 import { CUBITO_RUN } from "@/utils/data/urls";
 
 /**
- * Sección del juego Cubito Run en el home.
+ * Sección del juego Cubito Run en el home: una imagen con link al juego, que se
+ * abre en su propia página (`/cubito-run`). Ver AGENTS.md › Juego Cubito Run.
  *
- * El juego es una carpeta estática en `public/cubito-run/` (v1.2: HTML
- * ofuscado que sólo arranca en soonpublicite.com y localhost, más manifest,
- * service worker, íconos y música).
- * - Con mouse (compu): va embebido en un iframe.
- * - Con pantalla táctil: el juego se arma a pantalla completa (100dvh y
- *   `touch-action: none`), así que embebido trabaría el scroll del home.
- *   En ese caso se muestra un botón que lo abre en su propia página.
+ * La imagen está en `public/cubito-run-banner.jpg`, fuera de `public/cubito-run/`
+ * (esa carpeta se reemplaza entera con cada versión del juego).
  */
 const HomeCubitoRunSection = () => {
   return (
     <section className="flex w-full flex-col gap-4 lg:gap-6 3xl:gap-8">
-      <div className="flex flex-col gap-1">
-        <h2>Jugá Cubito Run</h2>
-        <p className="text-sm text-light-text">
-          Esquivá obstáculos con Cubito y superá tu récord.
-        </p>
-      </div>
+      <h2>Jugá Cubito Run</h2>
 
-      <div className="w-full max-w-[760px] self-center [@media(pointer:coarse)]:hidden">
-        <iframe
-          src={CUBITO_RUN}
-          title="Cubito Run, juego de Soonpublicité"
-          loading="lazy"
-          allow="fullscreen; autoplay; gamepad"
-          allowFullScreen
-          sandbox="allow-scripts allow-same-origin allow-top-navigation-by-user-activation"
-          className="aspect-[4/3] w-full border-0 sm:aspect-[16/10]"
-        />
-      </div>
-
+      {/* <a> y no <Link>: /cubito-run redirige a una ruta de API y termina en un HTML estático. */}
       <a
         href={CUBITO_RUN}
-        className="hidden self-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 [@media(pointer:coarse)]:inline-block"
+        aria-label="Jugar a Cubito Run"
+        className="block w-full max-w-5xl self-center overflow-hidden rounded-xl transition-opacity hover:opacity-90"
       >
-        Jugar
+        <NextImage
+          src="/cubito-run-banner.jpg"
+          alt="Cubito Run: ¿llegás al nivel 100? Jugá gratis en Soonpublicité"
+          width={1600}
+          height={900}
+          sizes="(max-width: 1024px) 100vw, 1024px"
+          className="h-auto w-full"
+        />
       </a>
     </section>
   );

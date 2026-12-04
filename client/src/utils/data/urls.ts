@@ -30,10 +30,9 @@ const EDIT_GROUP = "/editar/grupo";
 const FILE_URL = process.env.NEXT_PUBLIC_UPLOADTHING_URL as string;
 const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL;
 const CUBITO = "/cubito";
-// Juego Cubito Run: carpeta estática en public/cubito-run/ (index.html,
-// manifest, service worker, íconos y música, con rutas relativas). Se apunta
-// al index.html para que esas rutas resuelvan dentro de /cubito-run/.
-const CUBITO_RUN = "/cubito-run/index.html";
+// Juego Cubito Run (carpeta estática public/cubito-run/). /cubito-run pasa por
+// /api/cubito-run/jugar, que lo abre con la cuenta de Soon si hay sesión.
+const CUBITO_RUN = "/cubito-run";
 const PRODUCTIONS = "/producciones";
 // Solapas del explorar de Producciones (como Anuncios Libres / Agenda).
 const PRODUCTIONS_LIBRE = "/producciones/libres";

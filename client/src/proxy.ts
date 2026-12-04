@@ -24,6 +24,11 @@ const isPublicRoute = createRouteMatcher([
   // Juego Cubito Run (public/cubito-run/): el .json de la música no lo
   // excluye el matcher y tiene que verse sin cuenta.
   "/cubito-run(.*)",
+  // Entrada al juego (abre con la cuenta si hay sesión) y API del ranking (el
+  // server toma el usuario de la sesión). /api/cubito-run/ingreso NO es
+  // pública: es el "Ingresar" del juego y exige sesión.
+  "/api/cubito-run/jugar",
+  "/api/cubito-run/rest(.*)",
   "/sorteo"
 ]);
 
