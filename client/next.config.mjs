@@ -8,6 +8,17 @@ const nextConfig = {
       bodySizeLimit: "10mb",
     },
   },
+  async redirects() {
+    return [
+      {
+        // El juego usa rutas relativas (manifest, sw.js, íconos, música): tiene
+        // que abrirse desde /cubito-run/index.html, no desde /cubito-run.
+        source: "/cubito-run",
+        destination: "/cubito-run/index.html",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

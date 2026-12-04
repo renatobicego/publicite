@@ -3,7 +3,9 @@ import { CUBITO_RUN } from "@/utils/data/urls";
 /**
  * Sección del juego Cubito Run en el home.
  *
- * El juego es un HTML estático en `public/cubito-run.html`.
+ * El juego es una carpeta estática en `public/cubito-run/` (v1.2: HTML
+ * ofuscado que sólo arranca en soonpublicite.com y localhost, más manifest,
+ * service worker, íconos y música).
  * - Con mouse (compu): va embebido en un iframe.
  * - Con pantalla táctil: el juego se arma a pantalla completa (100dvh y
  *   `touch-action: none`), así que embebido trabaría el scroll del home.
@@ -24,6 +26,8 @@ const HomeCubitoRunSection = () => {
           src={CUBITO_RUN}
           title="Cubito Run, juego de Soonpublicité"
           loading="lazy"
+          allow="fullscreen; autoplay; gamepad"
+          allowFullScreen
           sandbox="allow-scripts allow-same-origin allow-top-navigation-by-user-activation"
           className="aspect-[4/3] w-full border-0 sm:aspect-[16/10]"
         />

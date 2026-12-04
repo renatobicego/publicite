@@ -1,0 +1,11 @@
+CARPETA DE MÚSICA DE CUBITO RUN (estación «Temas Soon» de la radio)
+
+1. Copiá acá los temas libres de derechos (MP3).
+   Usá nombres simples, sin espacios ni acentos: calle-1.mp3, lofi-2.mp3...
+2. Abrí lista.json con el Bloc de notas y escribí los nombres entre comillas, separados por comas:
+   ["calle-1.mp3", "lofi-2.mp3", "arcade-3.mp3"]
+3. Subí la carpeta cubito-run completa a Netlify.
+   La estación «Temas Soon» aparece sola en el dial de la radio.
+
+Si lista.json queda vacío ([]), la radio funciona igual, con sus estaciones propias y «Mi música».
+Guardá aparte, en una planilla, de dónde salió cada tema y su licencia.

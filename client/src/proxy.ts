@@ -21,6 +21,9 @@ const isPublicRoute = createRouteMatcher([
   "/crear",
   "/novedades",
   "/cubito",
+  // Juego Cubito Run (public/cubito-run/): el .json de la música no lo
+  // excluye el matcher y tiene que verse sin cuenta.
+  "/cubito-run(.*)",
   "/sorteo"
 ]);
 

@@ -356,6 +356,7 @@ Existen equivalentes para otras entidades: `boardActions.ts`, `groupActions.ts`,
 - Hook de subida: `client/src/utils/hooks/useUploadFiles.tsx` — **comprime imágenes** con `browser-image-compression` (videos no), sube y **guarda el `key`** (no la URL completa). Adjuntos se guardan como `{ url, label }`. A un video se le concatena el literal `"video"` al final del key.
 - Render: `FILE_URL + key`, donde `FILE_URL = process.env.NEXT_PUBLIC_UPLOADTHING_URL`. Para video: `key.replace("video","")`.
 - Los documentos de Office sólo se aceptan en `productionFileUploader`; el resto de las rutas no los admite.
+- **Juego Cubito Run:** carpeta estática `client/public/cubito-run/` tal como la entrega su autor (HTML ofuscado y atado a `soonpublicite.com` / `localhost`, más `manifest.webmanifest`, `sw.js`, `icons/`, `musica/lista.json`). Usa rutas relativas, así que se abre en `/cubito-run/index.html` (`CUBITO_RUN`; `/cubito-run` redirige ahí en `next.config.mjs`) y su service worker sólo controla `/cubito-run/`: no copiarlo a la raíz de `public/`. `/cubito-run(.*)` es pública en `proxy.ts`. Para actualizarlo se reemplaza la carpeta entera, sin el `_headers` de Netlify. El home lo muestra con `HomeCubitoRunSection`. El ranking, los nicks y los equipos (Supabase + JWT firmado por la web, ver `cubito-run-v1.2/INSTRUCTIVO-WEB-Y-SUPABASE.txt`) todavía no están conectados.
 
 ---
 
