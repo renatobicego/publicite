@@ -7,8 +7,8 @@
 >   apellido y fecha de nacimiento. Si ARCA no responde, el registro **sigue** y la cuenta queda marcada
 >   para revisar. Didit queda como alternativa (`IDENTITY_PROVIDER=didit`) hasta confirmar ARCA en prod.
 >
-> **Estado:** implementado y probado sin llamar a ARCA. Falta cargar el certificado y el CUIT definitivos
-> en producción (§6).
+> **Estado:** en producción con ARCA desde el 11/12/2026 (certificado de la empresa, vence el 10/12/2028).
+> Verificado contra ARCA real con el CUIT propio; falta la primera consulta con el DNI de una persona (§7).
 
 ---
 
