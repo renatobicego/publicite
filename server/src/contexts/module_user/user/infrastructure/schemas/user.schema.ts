@@ -34,8 +34,11 @@ interface IUser extends Document {
   identityVerification?: {
     provider: string;
     method: string;
+    status?: string;
+    reason?: string;
     requestId?: string;
-    verifiedAt: Date;
+    checkedAt?: Date;
+    verifiedAt?: Date;
   };
   userRelations: Schema.Types.ObjectId[];
   userType: UserType;
@@ -104,17 +107,25 @@ const UserSchema = new Schema<IUser>(
       default: undefined,
       _id: false,
     },
-    // Verificación del DNI con RENAPER al registrarse (sólo personas). Sin el
-    // campo = cuenta anterior a la verificación.
+    // Verificación de identidad al registrarse (sólo personas; ARCA o RENAPER).
+    // Sin el campo = cuenta anterior a la verificación. `status`:
+    // `coincide` (con `verifiedAt`) o `sin_verificar` (con `reason`, para
+    // revisar). Las verificaciones de Didit anteriores no tienen `status`: con
+    // `verifiedAt` cuentan como `coincide`. No se guarda nada de lo que devuelve
+    // el proveedor. `select: false`: no sale en ninguna consulta salvo que se pida.
     identityVerification: {
       type: {
         provider: { type: String },
         method: { type: String },
+        status: { type: String },
+        reason: { type: String },
         requestId: { type: String },
+        checkedAt: { type: Date },
         verifiedAt: { type: Date },
       },
       default: undefined,
       _id: false,
+      select: false,
     },
     userRelations: [{ type: Schema.Types.ObjectId, ref: 'UserRelation' }],
     userType: { type: String, enum: Object.values(UserType), required: true },
@@ -141,6 +152,12 @@ UserSchema.index(
     unique: true,
     partialFilterExpression: { 'identityVerification.verifiedAt': { $exists: true } },
   },
+);
+// Cuentas que se registraron sin poder verificar la identidad (ARCA caído, DNI
+// no encontrado…), para revisarlas. Parcial: sólo indexa ésas.
+UserSchema.index(
+  { 'identityVerification.status': 1 },
+  { partialFilterExpression: { 'identityVerification.status': 'sin_verificar' } },
 );
 UserSchema.index({ name: 1 });
 UserSchema.index({ finder: 1 });

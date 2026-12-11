@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+ <soapenv:Body>
+  <loginCmsResponse xmlns="http://wsaa.view.sua.dvadac.desein.afip.gov">
+   <loginCmsReturn>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;
+&lt;loginTicketResponse version=&quot;1.0&quot;&gt;
+    &lt;header&gt;
+        &lt;source&gt;CN=wsaa, O=AFIP, C=AR, SERIALNUMBER=CUIT 33693450239&lt;/source&gt;
+        &lt;destination&gt;SERIALNUMBER=CUIT 20000000001, CN=prueba&lt;/destination&gt;
+        &lt;uniqueId&gt;1234567890&lt;/uniqueId&gt;
+        &lt;generationTime&gt;2026-12-09T10:00:00.000-03:00&lt;/generationTime&gt;
+        &lt;expirationTime&gt;{{EXPIRATION}}&lt;/expirationTime&gt;
+    &lt;/header&gt;
+    &lt;credentials&gt;
+        &lt;token&gt;{{TOKEN}}&lt;/token&gt;
+        &lt;sign&gt;{{SIGN}}&lt;/sign&gt;
+    &lt;/credentials&gt;
+&lt;/loginTicketResponse&gt;
+</loginCmsReturn>
+  </loginCmsResponse>
+ </soapenv:Body>
+</soapenv:Envelope>

@@ -8,7 +8,7 @@ const UNAVAILABLE_CODES = new Set([
 
 /**
  * Traduce la respuesta 200 de `POST /v3/database-validation/` (servicio
- * `arg_renaper_data`) a aprobado / rechazado / no disponible.
+ * `arg_renaper_data`) a coincide / no_coincide / sin_verificar.
  *
  * Aprueba con `MATCH`, o con `PARTIAL_MATCH` si lo que no coincide no es ni el
  * DNI ni la fecha de nacimiento ni el sexo (no mandamos nombre, así que no
@@ -26,13 +26,13 @@ export function evaluateDiditResponse(body: any): IdentityCheckResult {
     validations[0];
 
   if (!validation) {
-    return { status: 'unavailable', outcomeCode: 'NO_RESULT', requestId };
+    return { status: 'sin_verificar', outcomeCode: 'NO_RESULT', requestId };
   }
 
   const code = String(validation.outcome_code ?? '').toUpperCase() || 'UNKNOWN';
 
   if (code === 'MATCH') {
-    return { status: 'approved', outcomeCode: code, requestId };
+    return { status: 'coincide', outcomeCode: code, requestId };
   }
 
   if (code === 'PARTIAL_MATCH') {
@@ -43,16 +43,16 @@ export function evaluateDiditResponse(body: any): IdentityCheckResult {
       fields.date_of_birth === 'full_match' &&
       genderOk
     ) {
-      return { status: 'approved', outcomeCode: code, requestId };
+      return { status: 'coincide', outcomeCode: code, requestId };
     }
-    return { status: 'declined', outcomeCode: code, requestId };
+    return { status: 'no_coincide', outcomeCode: code, requestId };
   }
 
   if (UNAVAILABLE_CODES.has(code)) {
-    return { status: 'unavailable', outcomeCode: code, requestId };
+    return { status: 'sin_verificar', outcomeCode: code, requestId };
   }
 
-  return { status: 'declined', outcomeCode: code, requestId };
+  return { status: 'no_coincide', outcomeCode: code, requestId };
 }
 
 /** `Gender` de la app (M/F/O/X) → sexo que acepta RENAPER (M/F/X). */

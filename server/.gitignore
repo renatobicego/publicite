@@ -44,6 +44,8 @@ deploy-qa.sh
 
 # dotenv environment variable files
 .env.*
+# Lista de variables sin valores (sí se versiona).
+!.env.example
 .env
 .env.development.local
 .env.test.local

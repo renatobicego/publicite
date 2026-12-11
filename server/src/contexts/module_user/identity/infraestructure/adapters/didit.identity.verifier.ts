@@ -22,6 +22,9 @@ import { evaluateDiditResponse } from '../../application/functions/evaluateDidit
 @Injectable()
 export class DiditIdentityVerifier implements IdentityVerifierInterface {
   readonly provider = 'didit' as const;
+  readonly method = 'renaperData' as const;
+  // Decisión del 19/11: si RENAPER o Didit no responden, el registro se bloquea.
+  readonly blocksWhenUnverified = true;
 
   constructor(private readonly logger: MyLoggerService) {}
 
@@ -31,7 +34,7 @@ export class DiditIdentityVerifier implements IdentityVerifierInterface {
       this.logger.error(
         'Verificación de identidad prendida sin DIDIT_API_KEY: el registro de personas está bloqueado',
       );
-      return { status: 'unavailable', outcomeCode: 'NOT_CONFIGURED' };
+      return { status: 'sin_verificar', outcomeCode: 'NOT_CONFIGURED' };
     }
 
     let response: Response;
@@ -55,23 +58,22 @@ export class DiditIdentityVerifier implements IdentityVerifierInterface {
       });
     } catch (error: any) {
       this.logger.error('Didit no respondió: ' + (error?.message ?? error));
-      return { status: 'unavailable', outcomeCode: 'NETWORK_ERROR' };
+      return { status: 'sin_verificar', outcomeCode: 'NETWORK_ERROR' };
     }
 
     const body = await response.json().catch(() => null);
 
     if (response.status === 400) {
       // Datos que Didit rechaza antes de consultar (formato del DNI, etc.).
-      this.logger.warn('Didit rechazó los datos: ' + JSON.stringify(body));
-      return { status: 'declined', outcomeCode: 'INVALID_INPUT' };
+      // No se loguea el cuerpo: puede repetir el DNI o la fecha.
+      this.logger.warn('Didit rechazó los datos (HTTP 400)');
+      return { status: 'no_coincide', outcomeCode: 'INVALID_INPUT' };
     }
 
     if (!response.ok) {
       // 401/403 = clave inválida o sin crédito; 5xx = proveedor caído.
-      this.logger.error(
-        `Didit respondió ${response.status}: ${JSON.stringify(body)}`,
-      );
-      return { status: 'unavailable', outcomeCode: `HTTP_${response.status}` };
+      this.logger.error(`Didit respondió HTTP ${response.status}`);
+      return { status: 'sin_verificar', outcomeCode: `HTTP_${response.status}` };
     }
 
     const result = evaluateDiditResponse(body);

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+ <soap:Body>
+  <ns2:getPersonaResponse xmlns:ns2="http://a13.soap.ws.server.puc.sr/">
+   <personaReturn>
+    <metadata>
+     <fechaHora>2026-12-09T10:00:00.000-03:00</fechaHora>
+     <servidor>setiwsh2</servidor>
+    </metadata>
+    <persona>
+     <apellido>PEREZ GOMEZ</apellido>
+     <descripcionActividadPrincipal>SERVICIOS PERSONALES N.C.P.</descripcionActividadPrincipal>
+     <domicilio>
+      <codigoPostal>1000</codigoPostal>
+      <descripcionProvincia>CIUDAD AUTONOMA BUENOS AIRES</descripcionProvincia>
+      <direccion>CALLE FICTICIA 123</direccion>
+      <idProvincia>0</idProvincia>
+      <localidad>CIUDAD AUTONOMA BUENOS AIRES</localidad>
+      <tipoDomicilio>LEGAL/REAL</tipoDomicilio>
+     </domicilio>
+     <estadoClave>ACTIVO</estadoClave>
+     <fechaNacimiento>1985-03-15T12:00:00-03:00</fechaNacimiento>
+     <idPersona>20301112224</idPersona>
+     <nombre>JUAN CARLOS</nombre>
+     <numeroDocumento>30111222</numeroDocumento>
+     <tipoClave>CUIL</tipoClave>
+     <tipoDocumento>DNI</tipoDocumento>
+     <tipoPersona>FISICA</tipoPersona>
+    </persona>
+   </personaReturn>
+  </ns2:getPersonaResponse>
+ </soap:Body>
+</soap:Envelope>

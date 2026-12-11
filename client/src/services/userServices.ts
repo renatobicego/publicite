@@ -38,8 +38,14 @@ import type { AdAgentProfile } from "@/utils/data/adSpaces";
 
 const baseUrl = `${process.env.API_URL}/user/personal`;
 
+// El server exige el token de Clerk de la cuenta que se registra (el clerkId
+// del formulario tiene que ser el del token).
 export const postUserPerson = async (formData: UserPersonFormValues) => {
-  return await axios.post(`${baseUrl}`, formData);
+  return await axios.post(`${baseUrl}`, formData, {
+    headers: {
+      Authorization: `Bearer ${await getAuthToken()}`,
+    },
+  });
 };
 
 export const putUserProfileData = async (

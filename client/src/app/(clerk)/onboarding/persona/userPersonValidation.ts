@@ -2,6 +2,12 @@ import { contactSchema } from "@/app/(root)/(configuracion)/Profile/SocialMedia/
 import { object, string } from "yup";
 
 export const userPersonValidation = object({
+  name: string()
+    .trim()
+    .required("El nombre es requerido"),
+  lastName: string()
+    .trim()
+    .required("El apellido es requerido"),
   gender: string()
     .required("El genero es requerido")
     .min(1, "El genero es requerido"),

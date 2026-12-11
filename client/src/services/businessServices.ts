@@ -7,8 +7,13 @@ import {
 import axios from "axios";
 import { getAuthToken } from "./auth-token";
 
+// El server exige el token de Clerk de la cuenta que se registra.
 export const postUserBusiness = async (formData: UserBusinessFormValues) => {
-  return await axios.post(`${process.env.API_URL}/user/business`, formData);
+  return await axios.post(`${process.env.API_URL}/user/business`, formData, {
+    headers: {
+      Authorization: `Bearer ${await getAuthToken()}`,
+    },
+  });
 };
 
 export const putBusinessProfileData = async (

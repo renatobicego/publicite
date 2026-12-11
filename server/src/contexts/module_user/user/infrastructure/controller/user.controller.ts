@@ -14,6 +14,7 @@ import {
 import { UserAdapterInterface } from '../../application/adapter/userAdapter.interface';
 
 import { ClerkAuthGuard } from 'src/contexts/module_shared/auth/clerk-auth/clerk.auth.guard';
+import { ClerkSignupGuard } from 'src/contexts/module_shared/auth/clerk-auth/clerk.signup.guard';
 
 import { personalAccountUpdateRequest } from '../../application/adapter/dto/HTTP-REQUEST/user.personal.request.UPDATE';
 
@@ -39,6 +40,8 @@ export class UserController {
   ) {}
 
   ///------------CONTROLLERS CREATE ACCOUNT-------------------
+  // El alta exige el token de Clerk de la misma cuenta que se registra.
+  @UseGuards(ClerkSignupGuard)
   @Post('/personal')
   async createPersonalAccount(
     @Body() requesNewtUser: UserPersonRequest,
@@ -50,6 +53,7 @@ export class UserController {
     }
   }
 
+  @UseGuards(ClerkSignupGuard)
   @Post('/business')
   async createBusinessAccount(
     @Body() requestNewUser: UserBusinessRequest,

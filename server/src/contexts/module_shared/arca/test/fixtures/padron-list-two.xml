@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+ <soap:Body>
+  <ns2:getIdPersonaListByDocumentoResponse xmlns:ns2="http://a13.soap.ws.server.puc.sr/">
+   <idPersonaListReturn>
+    <metadata>
+     <fechaHora>2026-12-09T10:00:00.000-03:00</fechaHora>
+     <servidor>setiwsh2</servidor>
+    </metadata>
+    <idPersona>27301112225</idPersona>
+    <idPersona>20301112224</idPersona>
+   </idPersonaListReturn>
+  </ns2:getIdPersonaListByDocumentoResponse>
+ </soap:Body>
+</soap:Envelope>

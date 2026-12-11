@@ -45,14 +45,16 @@ export class UserAdapter implements UserAdapterInterface {
     }
 
     try {
-      // Personas: el DNI se verifica con RENAPER ANTES de crear nada. Si no
-      // aprueba, lanza y no se crea la cuenta.
+      // Personas: la identidad se verifica (ARCA o RENAPER) ANTES de crear
+      // nada. Si los datos no coinciden, lanza y no se crea la cuenta.
       const isPerson =
         String(newUserRequest.userType).toLowerCase() === UserType.Person;
       const person = newUserRequest as UserPersonRequest & { dni: string };
       const identityVerification = isPerson
         ? await this.identityVerificationService.verifyPersonForRegistration({
             dni: person.dni,
+            name: person.name,
+            lastName: person.lastName,
             gender: person.gender,
             birthDate: person.birthDate,
             clerkId: person.clerkId,

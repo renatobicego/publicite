@@ -38,6 +38,34 @@ const OnboardingPersonInputs = ({
   const maxBirthdate = today(getLocalTimeZone()).subtract({ years: 18 });
   return (
     <>
+      {/* Precargados de Clerk. Con la verificación prendida se comparan con los
+          del DNI, por eso se pueden corregir acá. */}
+      <Field
+        as={CustomInput}
+        name="name"
+        label="Nombre"
+        aria-label="nombre"
+        isRequired
+        isInvalid={!!errors.name}
+        errorMessage={errors.name}
+        placeholder="Ingrese su nombre"
+        description={
+          verifiesIdentity ? "Como figura en su DNI." : undefined
+        }
+      />
+      <Field
+        as={CustomInput}
+        name="lastName"
+        label="Apellido"
+        aria-label="apellido"
+        isRequired
+        isInvalid={!!errors.lastName}
+        errorMessage={errors.lastName}
+        placeholder="Ingrese su apellido"
+        description={
+          verifiesIdentity ? "Como figura en su DNI." : undefined
+        }
+      />
       <Field
         as={CustomDateInput}
         isRequired
@@ -70,7 +98,7 @@ const OnboardingPersonInputs = ({
         placeholder="Ingrese su DNI sin puntos ni espacios"
         description={
           verifiesIdentity
-            ? "Verificaremos su DNI con RENAPER junto con el sexo y la fecha de nacimiento. También lo usamos para facturar si se suscribe."
+            ? "Verificamos su DNI con los registros oficiales junto con su nombre, apellido y fecha de nacimiento. También lo usamos para facturar si se suscribe."
             : "Utilizaremos su DNI para realizar la facturación en caso de suscribirse."
         }
       />
@@ -103,7 +131,7 @@ const OnboardingPersonInputs = ({
         placeholder="Seleccione su género"
         description={
           verifiesIdentity
-            ? "Elija el sexo que figura en su DNI: se verifica con RENAPER."
+            ? "Elija el sexo que figura en su DNI."
             : undefined
         }
         items={genderItems}

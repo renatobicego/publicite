@@ -82,9 +82,11 @@ const GlosaryModal = ({ customButton }: { customButton?: React.ReactNode }) => {
               publicar. <br />
               <strong>Registrarse:</strong> <br />
               Regístrate como empresa o persona. Si te registras como
-              persona, verificamos tu DNI con RENAPER junto con el sexo y la
-              fecha de nacimiento: si no coinciden, no se completa el
-              registro. Un mismo DNI sólo puede tener una cuenta. <br />
+              persona, verificamos tu DNI con los registros oficiales junto
+              con tu nombre, apellido y fecha de nacimiento: cárgalos como
+              figuran en tu documento, porque si no coinciden no se completa
+              el registro. Un mismo DNI sólo puede tener una cuenta
+              verificada. <br />
               <strong> Inicio de sesión:</strong> <br />
               Inicia sesión una vez registrado.
             </p>
