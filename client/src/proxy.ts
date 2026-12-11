@@ -29,6 +29,9 @@ const isPublicRoute = createRouteMatcher([
   // pública: es el "Ingresar" del juego y exige sesión.
   "/api/cubito-run/jugar",
   "/api/cubito-run/rest(.*)",
+  // Juegos en Ciudad Soon (public/juegos-ciudad-soon/): el manifest.json no lo
+  // excluye el matcher y tiene que verse sin cuenta.
+  "/juegos-ciudad-soon(.*)",
   "/sorteo"
 ]);
 

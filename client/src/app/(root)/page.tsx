@@ -17,6 +17,7 @@ import AppSwitcher from "@/components/AppSwitcher/AppSwitcher";
 import FeaturedProductions from "./(explorar)/producciones/components/FeaturedProductions";
 import OfficialProductionBanner from "./(explorar)/producciones/components/OfficialProductionBanner";
 import HomeCubitoRunSection from "@/components/CubitoRun/HomeCubitoRunSection";
+import HomeJuegosCiudadSection from "@/components/JuegosCiudad/HomeJuegosCiudadSection";
 
 export default async function Home() {
   const loggedUser = await auth();
@@ -112,6 +113,7 @@ export default async function Home() {
         />
       </Suspense>
       <HomeCubitoRunSection />
+      <HomeJuegosCiudadSection />
       <Suspense fallback={<Spinner color="warning" />}>
         <FeaturedProductions />
       </Suspense>

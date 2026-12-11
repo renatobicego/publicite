@@ -18,6 +18,14 @@ const nextConfig = {
         destination: "/api/cubito-run/jugar",
         permanent: false,
       },
+      {
+        // Juegos en Ciudad Soon: HTML estático con rutas relativas, se abre
+        // desde su carpeta. También cubre el "./" que cachea su service worker
+        // y el start_url del manifest (Next saca la barra final y cae acá).
+        source: "/juegos-ciudad-soon",
+        destination: "/juegos-ciudad-soon/index.html",
+        permanent: false,
+      },
     ];
   },
   async headers() {

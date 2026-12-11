@@ -33,6 +33,8 @@ const CUBITO = "/cubito";
 // Juego Cubito Run (carpeta estática public/cubito-run/). /cubito-run pasa por
 // /api/cubito-run/jugar, que lo abre con la cuenta de Soon si hay sesión.
 const CUBITO_RUN = "/cubito-run";
+// Juegos en Ciudad Soon (carpeta estática public/juegos-ciudad-soon/).
+const JUEGOS_CIUDAD_SOON = "/juegos-ciudad-soon";
 const PRODUCTIONS = "/producciones";
 // Solapas del explorar de Producciones (como Anuncios Libres / Agenda).
 const PRODUCTIONS_LIBRE = "/producciones/libres";
@@ -89,6 +91,7 @@ export {
   POST_AD_SPACES,
   CUBITO,
   CUBITO_RUN,
+  JUEGOS_CIUDAD_SOON,
   PRODUCTIONS,
   PRODUCTIONS_LIBRE,
   PRODUCTIONS_CONTACTS,
