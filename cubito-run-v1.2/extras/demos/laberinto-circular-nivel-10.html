@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DEMO · Nivel 10 · Laberinto circular en planta (v2) · Cubito Run</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111827; overflow: hidden; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  .hud { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; gap: 8px; justify-content: space-between; pointer-events: none; }
+  .hud > div { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { background: #fff; border: 2px solid #1f2937; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 14px; color: #1f2937; }
+  .chip.alerta { background: #fee2e2; color: #b91c1c; border-color: #b91c1c; }
+  .panel { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(17,24,39,.72); }
+  .caja { background: #fffaf3; border: 3px solid #1f2937; border-radius: 16px; padding: 16px 20px; max-width: 480px; max-height: 92vh; overflow-y: auto; text-align: center; color: #1f2937; }
+  .caja h1 { margin: 0 0 6px; font-size: 21px; } .caja p { margin: 5px 0; font-size: 14px; line-height: 1.4; }
+  .btn { margin-top: 8px; border: 2px solid #1f2937; background: #ff6b0f; color: #fff; font-weight: 800; font-size: 16px; border-radius: 12px; padding: 8px 16px; cursor: pointer; }
+  .btn.sec { background: #fff; color: #1f2937; }
+  select { font-size: 15px; padding: 4px 8px; border-radius: 8px; border: 2px solid #1f2937; font-weight: 700; }
+  .oculta { display: none !important; }
+  .ctrl { position: fixed; bottom: 14px; display: grid; gap: 6px; }
+  .ctrl button { width: 58px; height: 58px; border-radius: 14px; border: 2px solid #1f2937; background: rgba(255,255,255,.85); font-size: 22px; font-weight: 900; color: #1f2937; }
+  #cruz { left: 14px; grid-template-columns: repeat(3, 58px); }
+  #acc { right: 16px; grid-template-columns: 74px 74px; align-items: end; }
+  #acc button { width: 74px; height: 74px; border-radius: 50%; background: #e5e7eb; font-size: 15px; }
+  #acc button[data-d="saltar"] { background: #fed7aa; height: 86px; width: 86px; }
+  #joy { position: fixed; left: 18px; bottom: 18px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.55); touch-action: none; }
+  #joyBola { position: absolute; left: 45px; top: 45px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.9); border: 2px solid #1f2937; }
+  #bModo { position: fixed; left: 8px; top: 44px; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 2px solid #1f2937; background: #fff; font-weight: 800; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud"><div><span class="chip" id="hMundo">Nivel 10</span><span class="chip" id="hZona">Aro 4</span><span class="chip" id="hVidas">❤️ 3</span><span class="chip" id="hBol">⚪ 10</span></div><div><span class="chip" id="hTiempo">⏱ 90</span></div></div>
+<div class="ctrl" id="cruz"><span></span><button data-d="arr">▲</button><span></span><button data-d="izq">◀</button><span></span><button data-d="der">▶</button><span></span><button data-d="aba">▼</button><span></span></div>
+<div id="joy" class="oculta"><div id="joyBola"></div></div>
+<button id="bModo">🕹️ Analógico</button>
+<div class="ctrl" id="acc"><button data-d="tirar">●<br>bolita</button><button data-d="saltar">⤒<br>saltar</button></div>
+<div class="panel" id="pInicio"><div class="caja">
+  <h1>🔬 Nivel 10 · el laberinto circular</h1>
+  <p>Visto <b>desde arriba</b>. Cinco <b>aros zonales</b> separados por una pared doble: el de afuera tiene <b>5 vías</b>, después <b>4</b>, <b>3</b>, <b>2</b> y en el centro <b>1</b>: ahí está la salida al robot y al científico.</p>
+  <p>Todas las entradas están abiertas (10 al aro 5, 8 al 4, 6 al 3, 4 al 2 y 2 al centro), pero <b>solo una</b> te deja en el camino correcto: las otras dan a ramas que no llevan a ninguna salida… salvo una conexión escondida con el camino bueno. Los aros <b>giran</b>: esperá que la entrada quede enfrente.</p>
+  <p><b>Enemigos:</b> saltalos (⤒, Z o barra) o tirales bolitas (●, X o Shift; entrás con <b>10</b>). El científico espera un rato: <b>llegá a tiempo</b>.</p>
+  <p>Mundo: <select id="selMundo"></select> &nbsp; Controles: <select id="selCtrl"><option value="cruz">✚ Cruz</option><option value="joy">🕹️ Analógico</option></select></p>
+  <button class="btn" id="bJugar">¡A jugar!</button>
+</div></div>
+<div class="panel oculta" id="pFin"><div class="caja"><h1 id="fTit"></h1><p id="fTxt"></p><button class="btn" id="bOtra">Jugar de nuevo</button> <button class="btn sec" id="bMenu">Elegir mundo</button></div></div>
+<script>
+'use strict';
+/* 🔬 NIVEL 10 · LABERINTO CIRCULAR EN PLANTA — v2 (Miguel, 29/11, 22:28)
+   - 4 AROS ZONALES separados por una pared DOBLE (2 bloques). De afuera hacia adentro: 4 vías, 3, 2 y 1 (el centro, el final:
+     pasa al robot y al científico). Cada vía mide 4 bloques; 1 bloque = el tamaño de Cubito.
+   - Adentro de cada aro: paredes y pasadizos entre las vías y a lo largo de ellas (ramificaciones y callejones).
+   - Cada pared doble tiene varias entradas al aro siguiente: algunas llevan a un rincón sin salida (equivocada) y otras al
+     resto del aro (correcta). Los aros giran despacio, cada uno a su ritmo y sentido.
+   - Enemigos que rondan por las vías: se saltan o se les tiran bolitas (entra con 10). Tiempo: el científico espera. */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), $ = id => document.getElementById(id);
+let W = 0, H = 0, dpr = 1, esc = 1;
+function medir(){ dpr = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; esc = Math.min(1.2, Math.max(0.62, Math.min(W, H)/470)); }
+addEventListener('resize', medir); medir();
+for (let m = 1; m <= 10; m++){ const o = document.createElement('option'); o.value = m; o.textContent = 'Mundo ' + m + ' · nivel ' + (m*10); $('selMundo').appendChild(o); }
+let semilla = 1; const R = () => { semilla = (semilla*16807) % 2147483647; return (semilla - 1)/2147483646; };
+const ri = (a, b) => a + Math.floor(R()*(b - a + 1));
+const TAU = Math.PI*2, norm = a => ((a % TAU) + TAU) % TAU, dAng = (a, b) => Math.abs(((a - b + Math.PI) % TAU + TAU) % TAU - Math.PI);
+
+// ---------- medidas ----------
+const B = 22;            // 1 bloque = Cubito
+const VIA = 4*B;         // cada vía: 4 bloques
+const DOBLE = 2*B;       // pared doble entre aros zonales
+const FINA = 5;          // paredes de adentro
+const CENTRO = VIA;      // el aro 1 (el centro) tiene 1 vía: radio de 4 bloques
+const SUB = VIA/2;       /* Miguel 22:46: «ramificar el doble una vez más las paredes internas»: cada vía (4 bloques) se parte en 2 pasillos de 2 bloques */
+
+// ---------- el laberinto ----------
+let L = null;
+function armar(mundo){
+  const base = Math.floor(Math.random()*1e6);
+  for (let i = 0; i < 40; i++){ armarUno(mundo, base + i*977); if (llegaAlCentro()) return; }
+}
+function llegaAlCentro(){
+  const P = 4, Rm = L.Rext + 40, N = Math.ceil(2*Rm/P), vis = new Uint8Array(N*N), q = [];   /* paso de 4 px: las paredes finas miden 5 */
+  const i0 = Math.round(Rm/P), j0 = Math.round((Rm + L.Rext + 30)/P); vis[j0*N + i0] = 1; q.push(j0*N + i0);
+  for (let h = 0; h < q.length; h++){ const c = q[h], i = c % N, j = Math.floor(c/N), x = i*P - Rm, y = j*P - Rm; if (Math.hypot(x, y) < CENTRO - 8) return true;
+    for (const [di, dj] of [[1,0],[-1,0],[0,1],[0,-1]]){ const a = i + di, b = j + dj, c2 = b*N + a; if (a < 0 || b < 0 || a >= N || b >= N || vis[c2]) continue; const nx = a*P - Rm, ny = b*P - Rm; if (Math.hypot(nx, ny) > Rm || !libre(nx, ny)) continue; vis[c2] = 1; q.push(c2); } }
+  return false;
+}
+function armarUno(mundo, sem){
+  semilla = 7919*mundo + sem;
+  /* v7 (Miguel 23:05): todas las entradas son transitables (nada las tapa) y las ramificaciones son más cerradas.
+     Cada aro es un árbol de pasillos que nace en su entrada CORRECTA: desde ahí se llega a la salida al aro siguiente.
+     Las otras entradas dan a ramas profundas que no llevan a ninguna salida… salvo una conexión, adentro de esa rama, con
+     el camino correcto. 5 aros (5-4-3-2-1 vías); accesos: 10 al aro 5, 8 al 4, 6 al 3, 4 al 2 y 2 al centro. */
+  const zonas = []; let r = CENTRO + DOBLE;
+  for (const n of [2, 3, 4, 5]){
+    const r0 = r, r1 = r0 + n*VIA, S = Math.max(16, Math.round(TAU*(r0 + VIA/2)/(VIA*0.58)));
+    zonas.push({n, r0, r1, S, m: n*2, ang: new Set(), rad: new Set(), entradas: [], fi: 0, enem: [], w: (4 + 0.5*mundo)/1500}); r = r1 + DOBLE;
+  }
+  const Rout = r - DOBLE, Rext = r, ZN = zonas.length;
+  const sectorEn = (z, a) => Math.floor(norm(a)/(TAU/z.S));
+  const lejosDelBorde = (z, a, rr) => { const paso = TAU/z.S, d = norm(a) - sectorEn(z, a)*paso; return Math.min(d, paso - d)*rr > B*0.6 + FINA; };   // que una pared del otro lado no tape la entrada
+  const ACCESOS = [4, 6, 8, 10];   // entradas QUE DAN al aro 2, 3, 4 y 5 (al centro: 2)
+  for (let k = 0; k < ZN; k++){
+    const z = zonas[k], afuera = k < ZN - 1 ? zonas[k + 1] : null, {S, m} = z, id = (l, s) => l*S + ((s % S) + S) % S;
+    // raíz: la celda de la entrada correcta (vía de afuera), que del otro lado no caiga en un borde
+    let raiz = ri(0, S - 1); for (let t = 0; t < 200 && afuera && !lejosDelBorde(afuera, (raiz + 0.5)*TAU/S, afuera.r0 + SUB/2); t++) raiz = ri(0, S - 1);
+    // árbol de pasillos desde la raíz
+    const prof = new Map(); prof.set(id(0, raiz), 0); const pila = [[0, raiz]];
+    while (pila.length){
+      const [l, s] = pila[pila.length - 1], op = [];
+      for (const [dl, ds] of [[0, 1], [0, -1], [1, 0], [-1, 0]]){ const l2 = l + dl, s2 = ((s + ds) % S + S) % S; if (l2 < 0 || l2 >= m || prof.has(id(l2, s2))) continue; op.push([l2, s2, dl, ds]); }
+      if (!op.length){ pila.pop(); continue; }
+      const [l2, s2, dl, ds] = op[Math.floor(R()*op.length)]; prof.set(id(l2, s2), prof.get(id(l, s)) + 1); pila.push([l2, s2]);
+      if (ds) z.ang.add(l + ',' + (ds > 0 ? s : s2)); else z.rad.add(Math.min(l, l2) + ',' + s);
+    }
+    // pocos lazos: ramificaciones más cerradas
+    for (let q = 0; q < Math.ceil(S*m*0.03); q++){ const l = ri(0, m - 1), s2 = ri(0, S - 1); z.ang.add(l + ',' + s2); }
+    // entradas que dan a este aro: la correcta (raíz) y las demás en las celdas más profundas de la vía de afuera
+    const a0 = (raiz + 0.5)*TAU/S, cant = ACCESOS[k], ents = [a0];
+    const candidatas = [...Array(S).keys()].filter(s => s !== raiz).sort((x, y) => prof.get(id(0, y)) - prof.get(id(0, x)));
+    for (const s of candidatas){ if (ents.length >= cant) break; const a = (s + 0.5)*TAU/S;
+      if (ents.some(e => dAng(e, a)*z.r1 < 4*B)) continue; if (afuera && !lejosDelBorde(afuera, a, afuera.r0 + SUB/2)) continue; ents.push(a); }
+    z.accesos = ents; z.correcta = a0;
+  }
+  // cada pared: la de afuera del aro k es la pared de adentro del aro k+1 (gira con él); la de afuera del aro 5, con el aro 5
+  for (let k = 0; k < ZN - 1; k++) zonas[k + 1].entradas = zonas[k].accesos;
+  zonas[ZN - 1].entradasExt = zonas[ZN - 1].accesos;
+  { const z = zonas[0], out = [], paso = TAU/z.S; let intentos = 0;   // al centro: 2 entradas
+    while (out.length < 2 && intentos++ < 2000){ const s = ri(0, z.S - 1), a = (s + 0.5)*paso; if (out.some(e => dAng(e, a)*z.r0 < 6*B)) continue; out.push(a); }
+    z.entradas = out; }
+  // enemigos: rondan por su pasillo
+  zonas.forEach(z => { const cant = z.n + Math.floor(mundo/2); for (let q = 0; q < cant; q++){
+    const l = ri(0, z.m - 1), s = ri(0, z.S - 1); z.enem.push({l, th: (s + 0.5)*TAU/z.S, v: (30 + 4*mundo)*(R() < 0.5 ? -1 : 1), vivo: true}); } });
+  L = {zonas, Rout, Rext, mundo, tiempo: 150 + (mundo - 1)*15};
+}
+const radioVia = (z, l) => [z.r1 - (l + 1)*SUB, z.r1 - l*SUB];   // pasillo l (0 = el de afuera)
+
+// ---------- ¿es pared? (r, ángulo del mundo) ----------
+function pared(r, th){
+  if (r < CENTRO) return false;
+  const zs = L.zonas;
+  // pared doble de afuera (gira con el aro 4) y las de entre aros (cada una gira con el aro de afuera)
+  if (r >= L.Rout && r < L.Rext){ const z = zs[zs.length - 1], a = norm(th - z.fi); return !z.entradasExt.some(e => dAng(a, e)*r < B*1.05); }
+  if (r >= L.Rext) return false;
+  for (let k = 0; k < zs.length; k++){
+    const z = zs[k];
+    if (r >= z.r0 - DOBLE && r < z.r0){ const a = norm(th - z.fi); return !z.entradas.some(e => dAng(a, e)*r < B*1.05); }
+    if (r >= z.r0 && r < z.r1){
+      const a = norm(th - z.fi), paso = TAU/z.S, s = Math.floor(a/paso), l = Math.min(z.m - 1, Math.floor((z.r1 - r)/SUB));
+      // pared entre vías (arco) cerca del borde de la vía
+      const yVia = (z.r1 - r) - l*SUB;
+      if (yVia < FINA/2 && l > 0 && !z.rad.has((l - 1) + ',' + s)) return true;
+      if (yVia > SUB - FINA/2 && l < z.m - 1 && !z.rad.has(l + ',' + s)) return true;
+      // pared a lo largo (rayo) en el borde del sector
+      const dIzq = (a - s*paso)*r, dDer = ((s + 1)*paso - a)*r;
+      if (dDer < FINA/2 && !z.ang.has(l + ',' + s) && !(l === 0 && false)) return true;
+      if (dIzq < FINA/2 && !z.ang.has(l + ',' + ((s - 1 + z.S) % z.S))) return true;
+      return false;
+    }
+  }
+  return false;
+}
+const zonaDe = r => { for (let k = 0; k < L.zonas.length; k++){ const z = L.zonas[k]; if (r >= z.r0 - DOBLE && r < z.r1) return k; } return r >= L.Rout && r < L.Rext ? L.zonas.length - 1 : -1; };
+const nombreAro = r => r < CENTRO ? 1 : r >= L.Rout ? (r < L.Rext ? L.zonas.length + 1 : 0) : zonaDe(r) + 2;
+
+// ---------- Cubito ----------
+const RAD = B/2 - 1;
+let J = null, bolas = [], estado = 'menu', tiempo = 0, vidas = 3, bolitas = 10, mundo = 1, avisos = [];
+function ponerEnEntrada(){ const th = Math.PI*0.5; J = {x: Math.cos(th)*(L.Rext + 40), y: Math.sin(th)*(L.Rext + 40), dir: -Math.PI/2, inv: 2, salto: 0}; }
+function libre(x, y){
+  for (const [ox, oy] of [[0, 0], [RAD, RAD], [-RAD, RAD], [RAD, -RAD], [-RAD, -RAD], [RAD, 0], [-RAD, 0], [0, RAD], [0, -RAD]]){
+    const px = x + ox, py = y + oy; if (pared(Math.hypot(px, py), Math.atan2(py, px))) return false; }
+  return true;
+}
+function mover(dx, dy){
+  const atascado = !libre(J.x, J.y);   // si una pared que gira lo alcanzó, se puede salir para cualquier lado
+  // contra una pared curva, se desliza: si el paso choca, prueba corriéndose un poquito para el costado
+  const probar = (mx, my) => { if (atascado || libre(J.x + mx, J.y + my)) return [mx, my];
+    const l = Math.hypot(mx, my); if (!l) return null; const px = -my/l, py = mx/l;
+    for (const k of [0.6, -0.6, 1.2, -1.2, 2, -2]){ const ax = mx + px*k*l, ay = my + py*k*l; if (libre(J.x + ax, J.y + ay)) return [ax*0.8, ay*0.8]; } return null; };
+  for (const [mx, my] of [[dx, 0], [0, dy]]){ if (!mx && !my) continue; const m = probar(mx, my); if (m){ J.x += m[0]; J.y += m[1]; } }
+  const d = Math.hypot(J.x, J.y), lim = L.Rext + 200; if (d > lim){ J.x *= lim/d; J.y *= lim/d; }
+}
+
+// ---------- controles ----------
+const tec = {};
+const MAP = {ArrowUp:'arr', KeyW:'arr', ArrowDown:'aba', KeyS:'aba', ArrowLeft:'izq', KeyA:'izq', ArrowRight:'der', KeyD:'der', Space:'saltar', KeyZ:'saltar', KeyX:'tirar', ShiftLeft:'tirar', ShiftRight:'tirar'};
+addEventListener('keydown', e => { const k = MAP[e.code]; if (!k) return; e.preventDefault(); if (!tec[k]){ if (k === 'tirar') tirar(); if (k === 'saltar') saltar(); } tec[k] = true; });
+addEventListener('keyup', e => { const k = MAP[e.code]; if (k) tec[k] = false; });
+document.querySelectorAll('.ctrl button').forEach(b => { const d = b.dataset.d;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (d === 'tirar') tirar(); if (d === 'saltar') saltar(); tec[d] = true; });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { tec[d] = false; }); });
+const joy = {x: 0, y: 0, id: null};
+let modoCtrl = (() => { try { return localStorage.getItem('circ_ctrl') || 'cruz'; } catch(e){ return 'cruz'; } })();
+function ponerCtrl(m){ modoCtrl = m; try { localStorage.setItem('circ_ctrl', m); } catch(e){}
+  $('cruz').classList.toggle('oculta', m === 'joy'); $('joy').classList.toggle('oculta', m !== 'joy');
+  $('bModo').textContent = m === 'joy' ? '✚ Cruz' : '🕹️ Analógico'; $('selCtrl').value = m; joy.x = joy.y = 0; joyPintar(); }
+function joyPintar(){ $('joyBola').style.transform = 'translate(' + joy.x*45 + 'px,' + joy.y*45 + 'px)'; }
+function joyMover(e){ const r = $('joy').getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  let dx = (e.clientX - cx)/45, dy = (e.clientY - cy)/45; const m = Math.hypot(dx, dy); if (m > 1){ dx /= m; dy /= m; } joy.x = dx; joy.y = dy; joyPintar(); }
+$('joy').addEventListener('pointerdown', e => { e.preventDefault(); joy.id = e.pointerId; $('joy').setPointerCapture(e.pointerId); joyMover(e); });
+$('joy').addEventListener('pointermove', e => { if (e.pointerId === joy.id) joyMover(e); });
+for (const ev of ['pointerup', 'pointercancel']) $('joy').addEventListener(ev, e => { if (e.pointerId === joy.id){ joy.id = null; joy.x = joy.y = 0; joyPintar(); } });
+$('bModo').onclick = () => ponerCtrl(modoCtrl === 'joy' ? 'cruz' : 'joy');
+$('selCtrl').onchange = () => ponerCtrl($('selCtrl').value);
+ponerCtrl(modoCtrl);
+function tirar(){ if (estado !== 'juego') return; if (bolitas <= 0){ aviso('Sin bolitas', 0.8); return; } bolitas--; bolas.push({x: J.x, y: J.y, vx: Math.cos(J.dir)*380, vy: Math.sin(J.dir)*380, t: 1}); }
+function saltar(){ if (estado !== 'juego' || J.salto > 0) return; J.salto = 0.6; }
+
+// ---------- juego ----------
+function empezar(){
+  mundo = +$('selMundo').value; armar(mundo); vidas = 3; bolitas = 10; ponerEnEntrada(); tiempo = L.tiempo; bolas = []; avisos = [];
+  $('hMundo').textContent = 'Nivel ' + mundo*10; $('pInicio').classList.add('oculta'); $('pFin').classList.add('oculta'); estado = 'juego';
+  aviso('¡El científico te espera en el centro!', 2.5);
+}
+function aviso(t, s){ avisos.push({t, s}); }
+function perder(motivo){
+  vidas--; if (vidas < 0){ fin(false, motivo); return; }
+  aviso(motivo + ' · volvés a la entrada', 2.2); ponerEnEntrada(); tiempo = L.tiempo; J.inv = 2.5;
+  for (const z of L.zonas) for (const e of z.enem) e.vivo = true;
+}
+function fin(gano, motivo){
+  estado = 'fin'; $('pFin').classList.remove('oculta');
+  $('fTit').textContent = gano ? '🔬 ¡Llegaste al centro a tiempo!' : '⏱ ¡Buen intento!';
+  $('fTxt').textContent = gano ? 'Te sobraron ' + Math.ceil(tiempo) + ' s. En el juego, desde acá pasás al robot y al científico.' : (motivo || '') + '. Te quedaste sin vidas.';
+}
+$('bJugar').onclick = empezar; $('bOtra').onclick = empezar; $('bMenu').onclick = () => { $('pFin').classList.add('oculta'); $('pInicio').classList.remove('oculta'); estado = 'menu'; };
+
+let ult = performance.now();
+function bucle(ahora){ const dt = Math.min(0.05, (ahora - ult)/1000); ult = ahora; if (estado === 'juego') actualizar(dt); dibujar(); requestAnimationFrame(bucle); }
+function actualizar(dt){
+  // los aros giran; Cubito gira con el aro (o la pared doble) donde está parado
+  const rJ = Math.hypot(J.x, J.y), kJ = rJ >= L.Rout && rJ < L.Rext ? L.zonas.length - 1 : (() => { for (let k = 0; k < L.zonas.length; k++){ const z = L.zonas[k]; if (rJ >= z.r0 - DOBLE && rJ < z.r1) return k; } return -1; })();
+  L.zonas.forEach((z, k) => { const d = z.w*dt; z.fi += d;
+    if (k === kJ){ const th = Math.atan2(J.y, J.x) + d, nx = Math.cos(th)*rJ, ny = Math.sin(th)*rJ; if (libre(nx, ny)){ J.x = nx; J.y = ny; } } });
+  // movimiento
+  const V = 150; let dx = ((tec.der ? 1 : 0) - (tec.izq ? 1 : 0)), dy = ((tec.aba ? 1 : 0) - (tec.arr ? 1 : 0)), n = Math.hypot(dx, dy) || 1, f = 1;
+  if (!dx && !dy && Math.hypot(joy.x, joy.y) > 0.15){ dx = joy.x; dy = joy.y; n = Math.hypot(dx, dy); f = Math.min(1, n); }
+  if (dx || dy){ J.dir = Math.atan2(dy, dx); for (let q = 0; q < 5; q++) mover(dx/n*V*f*dt/5, dy/n*V*f*dt/5); }
+  // 🐞 (Miguel 22:36, «se trabó en el 3er aro»): si quedó metido en una pared (la de un aro que gira distinto lo alcanzó), lo corre al lugar libre más cercano
+  if (!libre(J.x, J.y)){ let mejor = null; for (let rr = 2; rr <= 40 && !mejor; rr += 2) for (let q = 0; q < 16; q++){ const a = q*TAU/16, x = J.x + Math.cos(a)*rr, y = J.y + Math.sin(a)*rr; if (libre(x, y)){ mejor = [x, y]; break; } } if (mejor){ J.x = mejor[0]; J.y = mejor[1]; } }
+  if (J.inv > 0) J.inv -= dt; if (J.salto > 0) J.salto -= dt;
+  // enemigos
+  for (const z of L.zonas) for (const e of z.enem){ if (!e.vivo) continue;
+    const [x0, x1] = radioVia(z, e.l), r = (x0 + x1)/2, th2 = e.th + e.v*dt/r, mira = th2 + Math.sign(e.v)*(B*0.7)/r;
+    if (pared(r, mira + z.fi)) e.v = -e.v; else e.th = th2;
+    const wx = Math.cos(e.th + z.fi)*r, wy = Math.sin(e.th + z.fi)*r;
+    if (J.inv <= 0 && J.salto <= 0 && Math.hypot(wx - J.x, wy - J.y) < RAD + 11){ perder('👾 Te tocó un enemigo'); return; }
+    for (const b of bolas) if (b.t > 0 && Math.hypot(wx - b.x, wy - b.y) < 15){ e.vivo = false; b.t = 0; aviso('¡Le diste!', 0.8); }
+  }
+  for (const b of bolas){ b.x += b.vx*dt; b.y += b.vy*dt; b.t -= dt; if (pared(Math.hypot(b.x, b.y), Math.atan2(b.y, b.x))) b.t = 0; }
+  bolas = bolas.filter(b => b.t > 0);
+  tiempo -= dt; if (tiempo <= 0){ perder('⏱ Se terminó el tiempo'); return; }
+  if (Math.hypot(J.x, J.y) < CENTRO - 6) fin(true);   // entró al aro 1 (el centro)
+  avisos.forEach(a => a.s -= dt); avisos = avisos.filter(a => a.s > 0);
+  $('hVidas').textContent = '❤️ ' + vidas; $('hBol').textContent = '⚪ ' + bolitas;
+  const na = nombreAro(Math.hypot(J.x, J.y)); $('hZona').textContent = na ? 'Aro ' + na + ' · ' + na + (na === 1 ? ' vía' : ' vías') : 'Afuera';
+  const ch = $('hTiempo'); ch.textContent = '⏱ ' + Math.ceil(tiempo); ch.classList.toggle('alerta', tiempo < 15);
+}
+
+// ---------- dibujo ----------
+function anillo(r0, r1, a0, a1){ ctx.beginPath(); ctx.arc(0, 0, r1, a0, a1); ctx.arc(0, 0, r0, a1, a0, true); ctx.closePath(); ctx.fill(); }
+function dibujar(){
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#1e1b2e'; ctx.fillRect(0, 0, W, H);
+  if (!L){ armar(1); ponerEnEntrada(); }
+  const cx = W/2 - J.x*esc, cy = H/2 - J.y*esc; ctx.setTransform(dpr*esc, 0, 0, dpr*esc, cx*dpr, cy*dpr);
+  const COL = ['#f3ead6', '#ebe2f0', '#e3f0e6', '#e6eef6'];   // piso de cada aro zonal (2, 3, 4, 5)
+  // pared doble de afuera
+  { const z = L.zonas[L.zonas.length - 1]; ctx.save(); ctx.rotate(z.fi); ctx.fillStyle = '#3f3a56';
+    const cortes = z.entradasExt.map(e => norm(e)).sort((a, b) => a - b), r = L.Rout + DOBLE/2;
+    for (let i = 0; i < cortes.length; i++){ const h = B*1.05/r, a0 = cortes[i] + h, a1 = (i + 1 < cortes.length ? cortes[i + 1] : cortes[0] + TAU) - h; anillo(L.Rout, L.Rext, a0, a1); } ctx.restore(); }
+  for (let k = L.zonas.length - 1; k >= 0; k--){
+    const z = L.zonas[k], paso = TAU/z.S; ctx.save(); ctx.rotate(z.fi);
+    ctx.fillStyle = COL[k]; anillo(z.r0, z.r1, 0, TAU);
+    // pared doble de adentro, con sus entradas
+    ctx.fillStyle = '#3f3a56'; const cortes = z.entradas.map(e => norm(e)).sort((a, b) => a - b), rm = z.r0 - DOBLE/2;
+    for (let i = 0; i < cortes.length; i++){ const h = B*1.05/rm, a0 = cortes[i] + h, a1 = (i + 1 < cortes.length ? cortes[i + 1] : cortes[0] + TAU) - h; anillo(z.r0 - DOBLE, z.r0, a0, a1); }
+    // paredes de adentro
+    ctx.strokeStyle = '#5b5476'; ctx.lineWidth = FINA; ctx.lineCap = 'round';
+    for (let s = 0; s < z.S; s++){
+      for (let l = 0; l < z.m - 1; l++) if (!z.rad.has(l + ',' + s)){ ctx.beginPath(); ctx.arc(0, 0, z.r1 - (l + 1)*SUB, s*paso, (s + 1)*paso); ctx.stroke(); }
+      for (let l = 0; l < z.m; l++) if (!z.ang.has(l + ',' + s)){ const [x0, x1] = radioVia(z, l), th = (s + 1)*paso; ctx.beginPath(); ctx.moveTo(Math.cos(th)*x0, Math.sin(th)*x0); ctx.lineTo(Math.cos(th)*x1, Math.sin(th)*x1); ctx.stroke(); }
+    }
+    // número del aro
+    ctx.fillStyle = 'rgba(63,58,86,.28)'; ctx.font = '900 28px system-ui'; ctx.textAlign = 'center';
+    for (let q = 0; q < 6; q++){ const th = q*TAU/6 + paso/2, r = z.r0 + VIA/2; ctx.save(); ctx.translate(Math.cos(th)*r, Math.sin(th)*r); ctx.rotate(th + Math.PI/2); ctx.fillText(String(z.n), 0, 10); ctx.restore(); }
+    // enemigos
+    for (const e of z.enem){ if (!e.vivo) continue; const [x0, x1] = radioVia(z, e.l), r = (x0 + x1)/2, ex = Math.cos(e.th)*r, ey = Math.sin(e.th)*r;
+      ctx.fillStyle = '#334155'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ex, ey, 11, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - 4, ey - 2, 3.4, 0, TAU); ctx.arc(ex + 4, ey - 2, 3.4, 0, TAU); ctx.fill(); ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(ex - 4, ey - 1, 1.7, 0, TAU); ctx.arc(ex + 4, ey - 1, 1.7, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  // aro 1: el centro
+  ctx.fillStyle = '#3f3a56'; ctx.beginPath(); ctx.arc(0, 0, CENTRO + DOBLE, 0, TAU); ctx.arc(0, 0, CENTRO, 0, TAU, true); ctx.fill('evenodd');
+  { const z = L.zonas[0]; ctx.save(); ctx.rotate(z.fi); ctx.fillStyle = COL[0]; for (const e of z.entradas){ const h = B*1.05/(CENTRO + DOBLE/2); anillo(CENTRO - 1, CENTRO + DOBLE + 1, e - h, e + h); } ctx.restore(); }
+  ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, 0, CENTRO, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 18, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.font = '22px system-ui'; ctx.textAlign = 'center'; ctx.fillText('🔬', 0, 8); ctx.fillStyle = '#7c2d12'; ctx.font = '800 12px system-ui'; ctx.fillText('¡Te espero!', 0, -28); ctx.fillText('Aro 1 · salida', 0, 40);
+  // bolitas
+  ctx.fillStyle = '#e5e7eb'; ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; for (const b of bolas){ ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, TAU); ctx.fill(); ctx.stroke(); }
+  // Cubito (desde arriba); saltando se ve más grande y con sombra
+  if (!(J.inv > 0 && Math.floor(J.inv*10) % 2 && J.salto <= 0)){
+    const sal = J.salto > 0 ? Math.sin((0.6 - J.salto)/0.6*Math.PI) : 0;
+    if (sal > 0){ ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(J.x + 4, J.y + 6, RAD*1.1, RAD*0.9, 0, 0, TAU); ctx.fill(); }
+    ctx.save(); ctx.translate(J.x, J.y - sal*6); ctx.rotate(J.dir); ctx.scale(1 + sal*0.45, 1 + sal*0.45);
+    ctx.fillStyle = '#ff6b0f'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5; ctx.fillRect(-RAD, -RAD, RAD*2, RAD*2); ctx.strokeRect(-RAD, -RAD, RAD*2, RAD*2);
+    ctx.fillStyle = '#ff9a52'; ctx.fillRect(-RAD + 3, -RAD + 3, RAD*2 - 6, 5); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.moveTo(RAD - 2, 0); ctx.lineTo(RAD - 8, -4); ctx.lineTo(RAD - 8, 4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // avisos y mini-mapa
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  avisos.slice(-1).forEach(a => { ctx.font = '800 17px system-ui'; ctx.textAlign = 'center'; const w = ctx.measureText(a.t).width + 26, x = W/2 - w/2, y = 50;
+    ctx.fillStyle = 'rgba(255,250,243,.95)'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, w, 30, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#1f2937'; ctx.fillText(a.t, W/2, y + 21); });
+  const mm = Math.min(110, W*0.22), ks = mm/(2*(L.Rext + 10));
+  ctx.save(); ctx.translate(W - mm/2 - 12, 46 + mm/2); ctx.scale(ks, ks);
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(0, 0, L.Rext, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = DOBLE; for (const z of L.zonas){ ctx.beginPath(); ctx.arc(0, 0, z.r0 - DOBLE/2, 0, TAU); ctx.stroke(); } ctx.beginPath(); ctx.arc(0, 0, L.Rout + DOBLE/2, 0, TAU); ctx.stroke();
+  ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, 0, CENTRO, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ff6b0f'; ctx.beginPath(); ctx.arc(J.x, J.y, 40, 0, TAU); ctx.fill(); ctx.restore();
+}
+requestAnimationFrame(bucle);
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+================================================================
+  INFORME DE PRUEBAS — Juegos en Ciudad Soon v1.0 (9/12/2026)
+  Probado sobre la VERSIÓN PROTEGIDA (la de la carpeta que se sube),
+  servida en localhost, con navegador Chromium automático.
+================================================================
+
+1) PROTECCIÓN
+  ✔ En localhost abre y juega: menú, 8 grupos, 51 juegos.        0 errores
+  ✔ Abierto como archivo (doble clic): bloqueado con el cartel
+    «Este juego se juega en soonpublicite.com».
+  ✔ Versión visible en el menú: «v1.0 · 9/12/2026».
+
+2) NIVELES INFINITOS
+  ✔ Los 51 juegos arman niveles del 1 al 200 sin fallas.          0 errores
+  ✔ Tiempos para armar un nivel: casi todos instantáneos.
+    Los más lentos: Un solo recorrido ≈ 3,9 s, Estacionamiento ≈ 2,6 s,
+    Depósito ≈ 1,9 s, Guerra de castillos (tope 1,5 s).
+
+3) MULTIJUEGO (modo principal)
+  ✔ 3 niveles de cada juego (1/3, 2/3, 3/3) y pasa al siguiente.
+  ✔ ⏭ Omitir: pregunta antes con el aviso; omitido suma 0 y corta la racha.
+  ✔ Vuelta completa de los 51 juegos (153 niveles) → «Vuelta 2»,
+    cada juego sigue en el nivel 4 (después 7, 10…).
+  ✔ Guardar y salir: en el menú se ve «vuelta 2 · juego 1/51 · nivel 4».
+                                                                   0 errores
+
+4) DESAFÍO DEL DÍA
+  ✔ 5 juegos, los mismos para todos en la fecha.
+  ✔ Premio +350 sin omitir; una sola partida por día.            0 errores
+
+5) RANKINGS Y NICK
+  ✔ Índice en lista: Multijuego destacado arriba (top 3 + tu puesto),
+    después Desafío del día, General y los juegos por grupo.
+  ✔ Cada ranking: podio + lista numerada + «Tu puesto».
+  ✔ Nick con 🔒; para cambiarlo pide confirmación.
+  ✔ Récord nuevo avisado al terminar la partida.
+
+6) PENDIENTE / NO MEDIBLE DESDE ACÁ
+  • Probar en celulares reales (Android y iPhone) y en el iframe del sitio.
+  • Ranking compartido en la nube (Supabase + cuenta Soon): apagado, hoy
+    queda guardado en cada dispositivo.
+================================================================

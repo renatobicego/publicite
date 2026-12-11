@@ -1,0 +1,200 @@
+CUBITO RUN · Instructivo para la web de Soon y Supabase
+========================================================
+Para: Miguel y el equipo de la web de soonpublicite.com
+Versión del instructivo: 1/12/2026
+
+Qué vamos a lograr
+------------------
+1. El juego vive en su propio subdominio, por ejemplo  https://juego.soonpublicite.com  (alojado en Netlify).
+2. El home de soonpublicite.com lo muestra (botón o ventana embebida).
+3. El jugador ingresa con su cuenta de Soon. Con esa sesión reserva su nick (hasta 3 por cuenta). Con el nick:
+     · rankea en el modo DIFÍCIL (el fácil no rankea),
+     · arma o se suma a un EQUIPO de hasta 5 amigos, con nombre, que rankea en el modo amigos,
+     · guarda su partida en la nube y la retoma desde otro dispositivo.
+4. Los datos (nicks, rankings, equipos, partidas) quedan en Supabase.
+
+Cómo se conectan las piezas:
+
+   [Web de Soon]  --(token firmado del usuario)-->  [Juego en Netlify]  --(token + datos)-->  [Supabase]
+        |                                                                                    |
+        └──────────── comparten un SECRETO (solo lo conocen la web y Supabase) ──────────────┘
+
+El juego NUNCA conoce el secreto: solo pasa el token. Supabase verifica la firma y sabe quién es el usuario.
+
+
+PARTE 1 · SUPABASE (lo hacen Miguel o el equipo, unos 15 minutos)
+=================================================================
+1.1 Crear el proyecto
+    · Entrar a https://supabase.com → New project. Nombre: cubito-run. Región: South America (São Paulo).
+    · Guardar la contraseña de la base en un lugar seguro (no se usa en el juego).
+
+1.2 Correr los 3 archivos SQL, EN ESTE ORDEN (carpeta extras/supabase/)
+    En Supabase → SQL Editor → New query → pegar el archivo completo → Run.
+      1-ranking.sql                  ranking básico (queda como respaldo)
+      2-nicks-y-cuenta-soon.sql      nicks reservados con la cuenta Soon + ranking individual
+      3-equipos-y-partidas.sql       ranking solo difícil + equipos de 5 + partidas en la nube
+    Se pueden volver a correr sin perder datos (por ejemplo, si llega una versión nueva).
+    Los avisos "NOTICE ... does not exist, skipping" son normales.
+
+1.3 Cargar el SECRETO compartido (una sola vez)
+    · Generar un secreto largo y al azar (64 caracteres o más). Ejemplo en una terminal:
+          openssl rand -base64 48
+    · En el SQL Editor:
+          insert into public.config_privada (clave, valor)
+          values ('soon_jwt_secreto', 'PEGAR-ACÁ-EL-SECRETO')
+          on conflict (clave) do update set valor = excluded.valor;
+    · El mismo secreto lo usa el servidor de la web de Soon (Parte 3). NO va en el juego, ni en el HTML del
+      home, ni en ningún archivo público, ni por mail o chat sin cifrar.
+
+1.4 Pasarle al armado del juego (a Claude, vía Miguel) estos dos datos públicos
+    · Project URL     →  Supabase → Project Settings → API → "Project URL"  (ej: https://abcd1234.supabase.co)
+    · anon public key →  misma pantalla, "anon public"
+    Son públicos por diseño: la seguridad está en las funciones SQL, que exigen el token firmado.
+    NUNCA pasar la "service_role key".
+
+1.5 Qué queda protegido (ya está en el SQL)
+    · Nadie puede escribir directo en las tablas: solo por funciones que verifican el token.
+    · Un usuario solo puede usar SUS nicks, ver SU partida y sumar puntos a SU equipo.
+    · Los rankings (individual difícil y de equipos) son de lectura pública.
+    · Un nick que se suelta sale del ranking, del equipo y se borra su partida; otro lo puede tomar 30 días después.
+    · Tope básico anti-trampa en los puntajes.
+
+1.6 Prueba rápida (opcional, en el SQL Editor)
+      select public.nick_disponible('Cubito');          -- true si está libre
+      select * from public.ranking_nicks order by puntos desc limit 10;
+      select * from public.ranking_equipos order by puntos desc limit 10;
+
+
+PARTE 2 · NETLIFY Y DOMINIO (equipo de la web, unos 20 minutos)
+===============================================================
+2.1 Publicar el juego
+    · https://app.netlify.com → Add new site → Deploy manually → arrastrar la carpeta  cubito-run/  del zip
+      (la que tiene index.html, manifest.webmanifest, sw.js, icons/ y musica/).
+    · Para actualizar más adelante: en el sitio → Deploys → arrastrar la carpeta nueva. Nada más.
+
+2.2 Subdominio propio (recomendado: juego.soonpublicite.com)
+    · Netlify → Domain management → Add a domain → juego.soonpublicite.com.
+    · En el DNS de soonpublicite.com crear:  CNAME  juego  →  <nombre-del-sitio>.netlify.app
+    · Netlify activa HTTPS solo (Let's Encrypt). Esperar a que figure "HTTPS enabled".
+    · El juego ya está "atado" al dominio: solo funciona en soonpublicite.com (y sus subdominios), en *.netlify.app
+      y en localhost para pruebas. Copiado a otro sitio, no arranca.
+
+2.3 Permitir que el home lo muestre embebido
+    Dentro de cubito-run/ va un archivo  _headers  (ya incluido en el zip) con:
+        /*
+          Content-Security-Policy: frame-ancestors 'self' https://soonpublicite.com https://*.soonpublicite.com
+    Así solo la web de Soon puede embeber el juego (otros sitios no pueden meterlo en un iframe).
+
+
+PARTE 3 · LOGIN DE SOON → TOKEN DEL JUGADOR (equipo de la web)
+===============================================================
+El servidor de Soon, para un usuario que YA ingresó, firma un token JWT HS256 con el secreto de 1.3:
+    encabezado: {"alg":"HS256","typ":"JWT"}
+    contenido : {"sub": "<id interno del usuario en Soon, que no cambie nunca>",
+                 "name": "<nombre para mostrar>",
+                 "exp": <vencimiento en segundos Unix; recomendado: ahora + 12 horas>}
+Importante: el token se arma SIEMPRE en el servidor. "sub" no debe ser el mail (puede cambiar): usar el id.
+
+3.1 Ejemplo en Node.js (paquete jsonwebtoken)
+        const jwt = require('jsonwebtoken');
+        // endpoint protegido: solo responde si el usuario tiene sesión en Soon
+        app.get('/api/cubito-token', requiereLogin, (req, res) => {
+          const token = jwt.sign({ sub: String(req.user.id), name: req.user.nombre },
+                                 process.env.CUBITO_JWT_SECRETO, { algorithm: 'HS256', expiresIn: '12h' });
+          res.json({ token });
+        });
+
+3.2 Ejemplo en PHP (paquete firebase/php-jwt)
+        use Firebase\JWT\JWT;
+        // solo si el usuario ingresó
+        $token = JWT::encode(['sub' => (string)$usuario->id, 'name' => $usuario->nombre, 'exp' => time() + 12*3600],
+                             getenv('CUBITO_JWT_SECRETO'), 'HS256');
+        echo json_encode(['token' => $token]);
+
+3.3 Cómo le llega el token al juego: hay DOS caminos (conviene tener los dos)
+
+    A) Juego embebido en el home (iframe): el juego le pide la sesión a la página
+       El juego, al abrir, manda a la página que lo contiene:   {tipo: 'cubito-pide-sesion'}
+       Si el jugador toca "Ingresar con Soon" dentro del juego:  {tipo: 'cubito-pide-ingreso'}
+       La página responde con:                                   {tipo: 'soon-sesion', token: '<JWT>'}
+       Si el usuario cierra sesión en Soon, la página avisa:     {tipo: 'soon-salio'}
+       El juego solo acepta estos mensajes si vienen de soonpublicite.com (o subdominios).
+
+    B) Juego abierto solo (en su subdominio o instalado como app): vuelve de la página de ingreso
+       El juego abre:   <URL DE INGRESO DE SOON> + <dirección del juego>
+       Ej:  https://soonpublicite.com/ingresar?volver=https%3A%2F%2Fjuego.soonpublicite.com%2F
+       Después del login, la web redirige a:   https://juego.soonpublicite.com/#soon_token=<JWT>
+       El juego toma el token de la dirección, lo guarda y lo borra de la barra.
+       ⚠ Seguridad: la web solo debe redirigir si "volver" empieza con https://juego.soonpublicite.com/
+         (o el subdominio que elijan). Nunca a cualquier dirección.
+       → Necesito que me pasen la URL de ingreso exacta (la parte antes de la dirección del juego),
+         por ejemplo  https://soonpublicite.com/ingresar?volver=
+
+3.4 Código para pegar en el home (opción embebida, con el camino A)
+        <div id="cubito" style="max-width:960px;margin:0 auto;aspect-ratio:16/9">
+          <iframe id="cubitoJuego" src="https://juego.soonpublicite.com/" title="Cubito Run"
+                  style="width:100%;height:100%;border:0;border-radius:16px"
+                  allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+        </div>
+        <script>
+        (function(){
+          var JUEGO = 'https://juego.soonpublicite.com';
+          var frame = document.getElementById('cubitoJuego');
+          function mandarSesion(){
+            fetch('/api/cubito-token', {credentials: 'include'})       // el endpoint de 3.1 / 3.2
+              .then(function(r){ return r.ok ? r.json() : null; })
+              .then(function(d){ if (d && d.token) frame.contentWindow.postMessage({tipo: 'soon-sesion', token: d.token}, JUEGO); });
+          }
+          window.addEventListener('message', function(e){
+            if (e.origin !== JUEGO || !e.data) return;
+            if (e.data.tipo === 'cubito-pide-sesion') mandarSesion();
+            if (e.data.tipo === 'cubito-pide-ingreso') location.href = '/ingresar?volver=' + encodeURIComponent(location.href);
+          });
+          // al cerrar sesión en Soon:  frame.contentWindow.postMessage({tipo: 'soon-salio'}, JUEGO);
+        })();
+        </script>
+    En celulares conviene, además, un botón "Jugar a pantalla completa" que abra https://juego.soonpublicite.com/
+    (ahí el juego se puede instalar como app con "📲 Descargar el juego").
+
+3.5 Opción más simple (si no quieren iframe): solo un botón en el home
+        <a href="https://juego.soonpublicite.com/" class="boton">🎮 Jugar a Cubito Run</a>
+    En ese caso el login va por el camino B (3.3).
+
+
+PARTE 4 · LO QUE HACE EL JUEGO CON TODO ESTO
+============================================
+· Sin cuenta: se juega igual, pero no rankea ni guarda en la nube (guarda solo en ese dispositivo).
+· Con cuenta: elige o reserva su nick (hasta 3 por cuenta Soon; no se aceptan nicks "copiados" tipo Cub1to).
+· Modo difícil: al terminar, el puntaje entra al Top 100 individual (queda el mejor de cada nick).
+· Modo amigos (de 2 a 5): cada uno con 3+1 vidas; si cae, vuelve a la bandera más adelantada del equipo;
+  sin vidas queda como fantasma hasta conseguir una; si todos se quedan sin vidas, empiezan de nuevo desde el nivel 1.
+· Equipos: un jugador crea el equipo (nombre de 3 a 24 caracteres) y recibe un código de 6 letras; los
+  otros (hasta 5 en total) se suman con ese código. Un nick está en un solo equipo a la vez. Al terminar la
+  partida de amigos, el puntaje del equipo entra al ranking de equipos (queda el mejor).
+· Partidas: se guardan en la nube por nick y se retoman desde otro dispositivo con la misma cuenta.
+
+
+IMPORTANTE · Cómo se prende el ranking
+--------------------------------------
+Mientras el juego no tenga cargados la Project URL y la anon key de Supabase, funciona igual que hoy: se juega
+completo, sin ranking ni cuentas (no aparece nada a medio hacer). Cuando me pasen esos dos datos, los cargo,
+armo la versión protegida de nuevo y se prenden solos: ingreso con Soon, nicks, ranking del difícil, equipos y
+partidas en la nube.
+
+PARTE 5 · CHECKLIST — QUÉ ME TIENEN QUE PASAR PARA LA VERSIÓN DEFINITIVA
+=========================================================================
+[ ] Project URL de Supabase
+[ ] anon public key de Supabase
+[ ] Subdominio elegido (sugerido: juego.soonpublicite.com)
+[ ] URL de ingreso de Soon para el camino B (ej: https://soonpublicite.com/ingresar?volver=)
+[ ] Confirmación de que el endpoint /api/cubito-token (o como lo llamen) ya firma tokens con el secreto
+[ ] El logo nuevo de Soon Games (Miguel)
+Con eso armo el zip definitivo con todo conectado y lo probamos juntos con un usuario real.
+
+Problemas frecuentes
+--------------------
+· "Tu sesión de Soon no es válida": el secreto de Supabase (1.3) no es igual al del servidor, o el token no es HS256.
+· "Tu sesión de Soon venció": el token pasó su "exp"; la web tiene que dar uno nuevo (el juego lo vuelve a pedir).
+· "Falta configurar el secreto de Soon": falta el paso 1.3.
+· El juego no aparece en el home: revisar el archivo _headers (2.3) y que el iframe apunte a https.
+· El juego dice que no puede correr en este sitio: se abrió desde un dominio que no es de Soon.

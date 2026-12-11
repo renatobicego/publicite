@@ -1,0 +1,22 @@
+{
+ "name": "Juegos en Ciudad Soon",
+ "short_name": "Ciudad Soon",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#fff7ed",
+ "theme_color": "#ff6a13",
+ "lang": "es-AR",
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

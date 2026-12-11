@@ -1,0 +1,53 @@
+CUBITO RUN · Informe de pruebas · versión 1.2 (1/12/2026)
+=========================================================
+
+Qué trae la 1.2
+- Nivel 9: paredes que se mueven en el laberinto de antes de la sala. Cada 30 s cambian (avisan 2 s, tardan 3,5 s):
+  van de a pares, una se cierra y otra se abre en otro lado. Se revisa al armar el nivel que desde cualquier lugar
+  alcanzable se llegue a la sala con las paredes de una forma y de la otra (nunca encierran).
+  Si una pared se cierra encima de Cubito: chiquito pierde una vida; grande se achica; con plateado lo pierde;
+  en esfera no le pasa nada; si era una pared baja, queda aplastado pero no pierde nada. Después queda del lado
+  más cercano. Un enemigo atrapado desaparece.
+- El cuidador en la entrada del 9: por 1/3 de una vida en Sooncoins muestra el primer cuarto del laberinto 10 s.
+
+Traía la 1.1
+- Niveles 9: sala con pasadizos en los diez (3,3,4,4,5,5,6,6,8,8), el camino bueno mide al menos el 40% del nivel,
+  dificultad creciente por mundo (pinches, enemigos, plataformas traicioneras) y la salida SIEMPRE en el extremo
+  más largo y más lejano del pasadizo correcto (al final de un pasillo sin salida).
+- Nivel 7 (súper laberinto): los ascensores pasan a ser escalones que aparecen y desaparecen, con ritmos distintos.
+  Nunca se apagan dos escalones vecinos a la vez.
+- Océano: tormenta solo en tramos de la superficie (lluvia, olas, rayos con aviso que lastiman cerca de la superficie)
+  y mini remolinos en el fondo, lejos del barco (tiran y te escupen para arriba; no lastiman ni encierran).
+- Modo amigos nuevo: 3+1 vidas, bandera del equipo y bandera propia (1 por mundo, desde la pausa), fantasma con 0 vidas,
+  regalar vidas, fin del nivel cuando llegan todos los vivos, reinicio completo si todos se quedan sin vidas,
+  sala con pasadizos en todos los niveles de tierra (5 a 12 según el mundo) y niveles generados con otra semilla.
+- Ranking: difícil individual + equipos de hasta 5 con nombre y código; partidas en la nube. Se prende solo al
+  cargar los datos de Supabase (ver INSTRUCTIVO-WEB-Y-SUPABASE.txt).
+
+Resultados
+- Escáneres de los 100 niveles: 566 revisados, 0 problemas.
+- Caídas de 15 o más sin red: 0. Lluvia en niveles cerrados: 0.
+- Plataformas encimadas: 0. Monedas o enemigos dentro de la pared: 0 (los 6 escalones del 7 dentro de una
+  compuerta son a propósito: la compuerta se abre).
+- Agujeros que encierran: 0 (38 niveles con agujeros revisados).
+- Dibujo de los 100 niveles en celular parado, acostado y compu: 0 errores.
+- Salas de los diez 9: todas las puertas y el fondo de cada pasadizo se alcanzan; camino bueno ≥ 40% del nivel.
+- Salas del modo amigos (66 niveles de tierra; 4 sin sala porque no tienen un pasillo donde insertarla):
+  todas las puertas y fondos alcanzables, camino bueno ≥ 40%, armado en menos de 1 s por nivel.
+- 1000 jugadores automáticos × 100 niveles: 0 errores de página (llegaron 362 de 100.000; 628 partidas raras,
+  las mismas de siempre de los jugadores al azar).
+- Carrera de puertas del 9: el robot termina el 9, el 49 y el 99.
+- Guardar y continuar: OK. Tiza en celular: OK. Salto en zig zag: OK.
+- Modo amigos con 3 jugadores: bandera del equipo, perder vida y volver a la bandera, fantasma, regalar vidas,
+  pasar de nivel cuando llegan todos y reinicio completo: OK, sin errores.
+- Equipos y ranking: crear equipo, código, ranking de equipos (modo local) y, con un Supabase simulado: leer nicks,
+  equipo, traer y subir la partida de la nube: OK.
+- Paredes del 9 (1.2): colocadas en los diez 9 (de 4 a 12 paredes); casos de aplastar probados uno por uno
+  (chiquito, grande, plateado, esfera, pared baja); cuidador: cobra y muestra el mapa; 1000 jugadores en cada 9
+  sin errores; carrera, guardado y modo amigos de nuevo OK.
+- Versión protegida (ofuscada, atada al dominio): abre sin errores en localhost.
+
+Para probar a mano
+- Fluidez en un celular real (desde acá no se puede medir bien).
+- El modo amigos de verdad, cada uno con su celular, ya publicado en Netlify.
+- El ingreso con la cuenta Soon, cuando la web firme los tokens.

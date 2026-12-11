@@ -1,0 +1,86 @@
+CUBITO RUN v1.0.1 · Soon Games · Soonpublicité — instructivo (1/12/2026)
+=======================================================================
+
+QUÉ HAY EN ESTE ZIP
+cubito-run/ ............... LA CARPETA QUE SE PUBLICA (es lo único que se sube a Netlify)
+   index.html ............. el juego completo, protegido (código ofuscado y atado al dominio)
+   manifest.webmanifest ... datos para instalarlo como app («📲 Descargar el juego» en el menú)
+   sw.js .................. guarda el juego en el teléfono para jugar sin internet
+   icons/ ................. ícono de la app (hoy Cubito; se cambia por el logo de Soon Games)
+   musica/ ................ opcional, para la radio («Temas Soon»): MP3 libres de derechos listados en
+                            musica/lista.json, por ejemplo ["tema1.mp3", "tema2.mp3"]. Ver musica/LEEME.txt.
+extras/ ................... NO se publica
+   supabase/ .............. SQL del ranking y de los nicks reservados (hoy el ranking está apagado)
+   demos/ ................. partes en prueba: sala con pasadizos (niveles 9, 12 y 32), laberinto circular
+                            del nivel 10 y nick con cuenta Soon
+LEEME-INSTRUCTIVO.txt ..... este archivo
+INFORME-PRUEBAS-v1.0.txt .. qué se probó en esta versión y con qué resultado
+
+
+1) PUBLICAR EN NETLIFY
+   a. app.netlify.com → «Add new site» → «Deploy manually».
+   b. Arrastrar SOLO la carpeta «cubito-run».
+   c. Netlify da una dirección (https://algo.netlify.app). Ya se puede jugar e instalar.
+   d. Para actualizar: en el sitio → «Deploys» → arrastrar de nuevo la carpeta.
+   e. Dirección propia (ej. juego.soonpublicite.com): Netlify → «Domain management» → «Add a domain»
+      (en el proveedor del dominio se agrega un registro CNAME que apunta a Netlify).
+
+2) DÓNDE FUNCIONA (protección por dominio)
+   El juego solo arranca en: soonpublicite.com (y sus subdominios, como juego.soonpublicite.com),
+   cualquier dirección *.netlify.app y localhost (para probar en la compu).
+   Si alguien copia el index.html y lo abre en otro lado, ve el aviso «Este juego se juega en soonpublicite.com».
+   Para sumar otro dominio hay que pedir un index.html nuevo.
+   Ojo: abierto como archivo suelto (doble clic) tampoco arranca; para probar en la compu usar Netlify.
+
+3) PONERLO EN EL SITIO OFICIAL (soonpublicite.com)
+   Opción A — botón «Jugar Cubito Run» que abra la dirección del juego (recomendada en celular).
+   Opción B — dentro de una página, con un iframe:
+     <iframe src="https://TU-SITIO.netlify.app/" style="width:100%;aspect-ratio:16/10;border:0"
+             allow="fullscreen; autoplay" allowfullscreen></iframe>
+
+4) DESCARGAR / INSTALAR EL JUEGO (para los jugadores)
+   En el menú inicial está el botón «📲 Descargar el juego» (aparece cuando el juego está publicado).
+   - Android y compu (Chrome, Edge): abre el aviso «Instalar». Queda como app y se juega sin internet.
+   - iPhone y iPad: el botón explica cómo: Compartir → «Agregar a inicio».
+   Al actualizar el juego en Netlify, la app instalada se actualiza sola la próxima vez que tenga internet.
+   El ranking y el modo amigos necesitan internet.
+
+5) RANKING (opcional, hoy apagado) — SUPABASE
+   a. Crear un proyecto en supabase.com.
+   b. SQL Editor → pegar extras/supabase/ranking-supabase.sql → Run.
+   c. Project Settings → API: copiar «Project URL» y la clave «anon public».
+   d. Pedir que se carguen en el juego y que se prenda el ranking. Se arma un index.html nuevo.
+   La clave «anon public» puede ir en el juego; la «service_role» NUNCA.
+
+6) NICK RESERVADO CON LA CUENTA SOON (en demo; necesita al equipo de la web)
+   - Correr extras/supabase/ranking-nicks-supabase.sql y cargar un secreto en la tabla config_privada
+     (clave 'soon_jwt_secreto'). El secreto lo comparten SOLO la web de Soon y Supabase; nunca va en el juego.
+   - La web de Soon firma un token (JWT HS256) del usuario que ingresó:
+       { "sub": "<id del usuario>", "name": "<nombre>", "exp": <vencimiento en segundos> }
+     y se lo pasa al juego: con la dirección del juego + #soon_token=<JWT>, o, si está dentro de un iframe,
+     respondiendo al mensaje {tipo:'cubito-pide-sesion'} con postMessage({tipo:'soon-sesion', token}).
+   - Hasta 3 nicks por cuenta; un nick soltado se libera a los 30 días. Sin cuenta se juega, pero sin ranking.
+
+7) MODO AMIGOS
+   Entre celulares por internet con PeerJS (servidor público gratuito). No hay que configurar nada.
+   Probado con 5 jugadores simulados; falta la prueba con celulares reales.
+
+
+CÓMO SE JUEGA (resumen; adentro del juego está completo en ⏸ → «📜 Objetos y controles»)
+   ◀ ▶ ............ caminar (PC: A D o flechas)
+   Botón naranja ... saltar (PC: W, ↑ o espacio). Pegado a una pared salta de la pared: de cada pared una
+                     vez, y de otra pared otra vez (zig zag).
+   ▼ ............... en el aire, bajar rápido; en el piso, agacharse (3 s quieto: la pantalla baja para mirar).
+                     Con cubos, ▼ en el aire pone un cubo debajo.
+   ● ............... tirar bolitas (PC: Shift).
+   ▲ 3 s ........... mapa del nivel (PC: E o M).
+   ◀ y ▶ juntos 3 s  tiza (desde el nivel 7): ◀ ▶ giran la bolita, saltar marca la flecha, ● cancela. 3 por nivel.
+   Caídas: desde 10 bloques Cubito se calienta; desde 15, al tocar el piso pierde una vida (se salva con un
+   cubo, una pared, colgándose, con el paracaídas o cayendo al agua).
+
+
+SOBRE LA PROTECCIÓN
+   Todo juego web se descarga al navegador para poder jugarse, así que no hay forma de impedir del todo que
+   alguien guarde una copia. Esta versión lo hace difícil: el código es ilegible y el juego no arranca fuera de
+   los dominios autorizados. Lo importante (ranking, nicks, cuentas) vive en Supabase con reglas del servidor.
+   La marca, los personajes y el código están protegidos por derecho de autor (© Soonpublicité · Soon Games).

@@ -1,0 +1,168 @@
+================================================================
+  🎮 JUEGOS EN CIUDAD SOON — v1.0 (9/12/2026)
+  Soon Games · © Soonpublicité
+  Instructivo para publicar
+================================================================
+
+QUÉ TRAE ESTE ZIP
+-----------------
+  juegos-ciudad-soon/        ← ESTA es la carpeta que se sube (protegida)
+     index.html              el juego completo (51 juegos), código protegido
+     manifest.json, sw.js    para instalarlo como app ("📲 Descargar el juego")
+     icono-192.png, icono-512.png   ícono de la app (logo Soon Games)
+  extras/
+     juegos-ciudad-soon-sin-proteger.html   versión para revisar (abre con doble clic)
+     logo-soon-games.png
+  LEEME-INSTRUCTIVO.txt      este archivo
+  INFORME-PRUEBAS-v1.0.txt   resultado de las pruebas
+
+PROTECCIÓN
+----------
+  • El código está ofuscado (no se puede leer ni copiar fácil).
+  • Está atado al dominio: solo funciona en soonpublicite.com (y
+    subdominios), en direcciones *.netlify.app y en localhost.
+    En cualquier otro lugar muestra: «Este juego se juega en soonpublicite.com».
+  • Por eso, la versión protegida NO abre con doble clic en la compu.
+    Para revisarla en casa, usar extras/juegos-ciudad-soon-sin-proteger.html.
+  • Si algún día se publica en otro dominio, hay que pedir una versión
+    nueva que lo incluya.
+
+1) PUBLICAR EN NETLIFY (lo más rápido, 2 minutos)
+-------------------------------------------------
+  1. Entrar a app.netlify.com → «Add new site» → «Deploy manually».
+  2. Arrastrar la carpeta  juegos-ciudad-soon  (la carpeta entera, no el zip).
+  3. Netlify da una dirección tipo  https://algo.netlify.app  → listo.
+  4. (Opcional) «Site configuration» → «Change site name» para ponerle
+     un nombre lindo, por ej.  juegos-ciudad-soon.netlify.app
+  5. Para actualizar: en el sitio → «Deploys» → arrastrar la carpeta nueva.
+
+2) PONERLO EN EL SITIO OFICIAL (soonpublicite.com)
+--------------------------------------------------
+  Opción A — un botón que abra el juego:
+     <a href="https://juegos-ciudad-soon.netlify.app" target="_blank">🎮 Jugar</a>
+
+  Opción B — el juego adentro de la página (iframe):
+     <div style="position:relative;width:100%;aspect-ratio:16/10;max-width:1100px;margin:auto">
+       <iframe src="https://juegos-ciudad-soon.netlify.app"
+               style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px"
+               allow="fullscreen; autoplay" allowfullscreen></iframe>
+     </div>
+
+  Opción C — subdominio propio (ej. juegos.soonpublicite.com):
+     en Netlify «Domain management» → «Add a domain», y en el DNS de
+     soonpublicite.com crear un CNAME  juegos → algo.netlify.app
+     (el candado de dominio ya acepta cualquier subdominio de soonpublicite.com).
+
+  En celular conviene el botón (A): el juego usa la pantalla completa
+  (por ejemplo en Guerra de castillos).
+
+3) INSTALAR COMO APP
+--------------------
+  Ya publicado (https), en el menú aparece «📲 Descargar el juego».
+  • Android / compu (Chrome, Edge): instala el juego como app.
+  • iPhone: explica Compartir (□↑) → «Agregar a inicio».
+  Una vez instalado, juega sin internet.
+
+4) RANKING Y NICKS — CÓMO FUNCIONAN HOY
+---------------------------------------
+  • Hoy el ranking y el nick quedan guardados EN CADA DISPOSITIVO
+    (cada jugador ve sus propias partidas). No necesita nada para andar.
+  • Ranking principal: 🔁 Multijuego (3 niveles de cada juego, en la
+    vuelta siguiente sigue en el nivel 4). Además: Desafío del día,
+    General y uno por cada juego.
+  • El nick queda con 🔒 y para cambiarlo se pide confirmación.
+  • Para un ranking COMPARTIDO entre todos los jugadores (y el nick
+    atado a la cuenta de soonpublicite.com) hace falta conectar
+    Supabase y el ingreso de Soon, igual que en Cubito Run:
+       - Project URL y anon key de Supabase,
+       - la URL de ingreso / token de la web de Soon.
+    Con esos datos se arma la v1.1 con el ranking en la nube.
+
+5) LISTA DE CONTROL ANTES DE ANUNCIARLO
+---------------------------------------
+  [ ] Subí la carpeta juegos-ciudad-soon a Netlify y abre bien.
+  [ ] En la dirección .netlify.app aparece la placa «Soon Games · PRESENTA».
+  [ ] El menú muestra los 8 grupos y los 51 juegos.
+  [ ] Jugué un Multijuego: pasa de 3 en 3 y el botón ⏭ Omitir pregunta antes.
+  [ ] El Desafío del día muestra la fecha de hoy.
+  [ ] 🏆 Rankings muestra el Multijuego arriba y el listado.
+  [ ] Probé en un celular Android y en un iPhone (acostado y parado).
+  [ ] «📲 Descargar el juego» instala la app.
+  [ ] Guerra de castillos: pantalla completa y zoom con doble toque.
+  [ ] Si está en iframe: el botón de pantalla completa funciona.
+
+6) LOS 51 JUEGOS
+----------------
+
+Grupo 1 · 🧱 Mover y ordenar
+   1. 📦 Depósito Soon — Empujá las cajas hasta los pines. Sin tirar: solo empujar.
+   2. 🧊 Pista de hielo — Cubito resbala hasta chocar. Frená justo en el pin.
+   3. 🚗 Estacionamiento — Corré los vehículos para sacar el de alquiler.
+   4. 🧩 Rompecabezas deslizante — Ordená las piezas moviendo una por vez.
+   5. 🟦 Cubo plano — Deslizá filas y columnas para ordenar los colores.
+   6. 🍦 Ordenar los tubos — Pasá las bolitas hasta que cada tubo tenga un solo color.
+   7. 🧱 Bloque rodante — Hacé rodar el bloque hasta dejarlo parado en el pozo.
+   8. 🚂 Maniobras del tren — Armá el tren del pedido moviendo vagones entre vías.
+
+Grupo 2 · ⚡ Conectar y recorrer
+   9. 🔧 Caños de la Fábrica — Girá los caños para que llegue el agua.
+  10. 🔦 Espejos y láser — Llevá el rayo hasta el sensor.
+  11. 🔌 Instalación eléctrica — Conectá vivo, neutro, retorno y tierra. Que prenda la luz… sin peligro.
+  12. 🟧 Un solo recorrido — Pisá todas las baldosas una sola vez.
+  13. 🌈 Unir colores — Uní cada par de colores y llená todo el tablero.
+  14. 🌉 Puentes del puerto — Uní las islas con la cantidad justa de puentes.
+  15. ⚙️ Engranajes — Llevá el giro del motor a las ruedas, sin que se traben.
+  16. 🛗 Ascensores del edificio — Repartí los paquetes combinando ascensores y escaleras.
+
+Grupo 3 · 🧩 Encajar y ubicar
+  17. 🚚 Mudanza — Encajá todas las piezas en el camión, sin huecos.
+  18. 🏘️ Lotes del barrio — Dividí el terreno: cada número es el tamaño de su lote.
+  19. 🍽️ La mesa de invitados — Sentá a cada invitado siguiendo las pistas.
+  20. 🔷 Tangram — Cubrí la silueta con las piezas del tangram.
+  21. 👑 Las 8 reinas — Una reina por fila sin que ninguna ataque a otra.
+  22. 🐴 Recorrido del caballo — Pisá todas las baldosas saltando en «L».
+  23. ⭐ Batalla de estrellas — Una estrella por fila, columna y color, sin tocarse.
+
+Grupo 4 · 🎨 Colores y luces
+  24. 💡 Apagar las ventanas — Cada toque cambia la ventana y sus vecinas.
+  25. 🎨 Cubos de colores — Ningún color repetido en filas, columnas ni cuadros.
+  26. 🫧 Explotar burbujas — Explotá grupos del mismo color hasta vaciar el tablero.
+  27. 🚢 Bloques que caen — Como el Tetris, pero en un muelle más ancho.
+  28. 🪣 Inundar de color — Pintá la mancha hasta que todo sea de un color.
+  29. 🗺️ Pintar el mapa — Barrios vecinos de distinto color.
+  30. 🧶 Desenredar — Mové los puntos hasta que no se cruce ninguna línea.
+
+Grupo 5 · 🔢 Números
+  31. ⬛ Dibujo escondido — Los números dicen qué casillas pintar.
+  32. 🕳️ Pozos ocultos — Los números avisan cuántos pozos hay alrededor.
+  33. 🪜 Escalones — Sudoku chico con signos «mayor» y «menor».
+  34. ➕ Sumas cruzadas — Cada tramo suma su pista, sin repetir cifras.
+  35. 🫙 Tanques de aire — Pasá el aire entre tanques hasta medir lo justo.
+  36. 💰 2048 — Deslizá y juntá fichas iguales hasta llegar a la meta.
+  37. ✨ Cuadrado mágico — Que filas, columnas y diagonales sumen lo mismo.
+  38. ❓ Número escondido — Preguntas de sí o no hasta dar con el número secreto.
+  39. 🔢 El código de 4 cifras — Con 5 preguntas de cuentas, descifrá un número de 0000 a 9999.
+
+Grupo 6 · 🧠 Deducción y estrategia
+  40. 🔓 La caja fuerte — Adiviná la clave de colores con pistas.
+  41. 🏰 Guerra de castillos — Juntá soldados y conquistá todos los castillos del mapa.
+  42. 🛣️ Las 4 vías — Cambiá de vía y disparale a las bolas antes de que lleguen al piso.
+  43. 🤖 Programá al repartidor — Armá el programa del robot para entregar en todas las casas.
+  44. ♟️ Problemas de ajedrez — Juegan las blancas y dan mate en 1 o en 2.
+  45. 🕵️ Acertijo de Einstein — Con pistas, descubrí quién vive en cada casa.
+
+Grupo 7 · 👀 Memoria y reflejos
+  46. 🎵 Simón dice — Repetí la secuencia de luces, cada vez más larga.
+  47. 🀄 Pares de fichas — Sacá pares de fichas iguales hasta vaciar la pila.
+  48. 🃏 Memotest — Dá vuelta las cartas de a dos y encontrá los pares.
+
+Grupo 8 · 🔤 Palabras
+  49. 🔤 Sopa de letras — Encontrá las palabras escondidas con la ayuda de las pistas.
+  50. 📰 La palabra escondida — Adiviná la palabra con pistas de colores.
+  51. 🔀 Anagramas — Ordená las letras mezcladas con la ayuda de la pista.
+
+----------------------------------------------------------------
+  Partidas guardadas: el juego recuerda dónde quedaste en cada
+  juego y en el Multijuego (en el dispositivo).
+  Versión: v1.0 · 9/12/2026 (se ve en el pie del menú).
+================================================================
