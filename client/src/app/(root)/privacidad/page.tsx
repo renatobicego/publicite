@@ -5,7 +5,7 @@ export default function Page() {
         Política de Privacidad
       </h1>
       <p>
-        🛡️ <strong>Última actualización:</strong> 2 de noviembre de 2025
+        🛡️ <strong>Última actualización:</strong> 11 de diciembre de 2026
       </p>
 
       <h5>Aviso de edad</h5>
@@ -51,6 +51,14 @@ export default function Page() {
           app, y toda gestión de agenda se realiza dentro de la plataforma.
         </li>
       </ul>
+
+      <h5>Verificación de identidad</h5>
+      <p>
+        Al registrarse como persona, verificamos su DNI, nombre, apellido y
+        fecha de nacimiento con los registros oficiales de ARCA. Sólo guardamos
+        el resultado y la fecha de esa verificación, no la información que
+        devuelve el organismo.
+      </p>
 
       <h5>3. Uso de la información</h5>
       <p>La información recopilada se utiliza para:</p>

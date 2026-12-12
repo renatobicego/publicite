@@ -20,6 +20,7 @@ import { UserPreferencesEntityDto } from '../../domain/entity/dto/user.preferenc
 import { UP_clerkUpdateRequestDto } from 'src/contexts/module_webhook/clerk/application/dto/UP-clerk.update.request';
 import { fullNameNormalization } from '../../application/functions/fullNameNormalization';
 import { generateCredentialId } from '../../application/functions/generateCredentialId';
+import { duplicateAccountError } from '../../application/functions/duplicateAccount';
 import { SectorRepositoryInterface } from 'src/contexts/module_user/businessSector/domain/repository/sector.repository.interface';
 import { UserType } from '../../domain/entity/enum/user.enums';
 import {
@@ -969,6 +970,13 @@ export class UserRepository implements UserRepositoryInterface {
           throw new BadRequestException('Invalid user type');
       }
     } catch (error) {
+      // Dos altas a la vez con el mismo DNI (o email): el error de Mongo trae el
+      // valor repetido, así que no se loguea ni se devuelve.
+      const duplicate = duplicateAccountError(error);
+      if (duplicate) {
+        this.logger.warn(`Alta rechazada: ya hay una cuenta con el mismo dato (${duplicate.field})`);
+        throw duplicate.exception;
+      }
       this.logger.error('Error in save method', error);
       throw error;
     }
