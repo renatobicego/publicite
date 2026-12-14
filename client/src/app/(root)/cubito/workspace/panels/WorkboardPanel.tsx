@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Button, ScrollShadow, Modal, ModalContent, ModalBody } from "@nextui-org/react";
+import { Button, Chip, ScrollShadow, Modal, ModalContent, ModalBody } from "@nextui-org/react";
 import {
     FaWandMagicSparkles,
-    FaMagnifyingGlass,
     FaArrowLeft,
     FaPaperPlane,
     FaImage,
@@ -18,7 +17,6 @@ import ChatTextarea from "@/components/inputs/ChatTextarea";
 import { ChatHistory } from "@/components/buttons/ChatbotButton/ChatHistory";
 import { OrangeCubeIcon } from "@/components/buttons/ChatbotButton/OrangeCubeIcon";
 import { IMAGE_PROMPT_MAX_LENGTH } from "@/utils/data/aiLimits";
-import AvatarSelector from "../../avatars/AvatarSelector";
 import { parseMarkdown } from "../shared/parseMarkdown";
 import type { useWorkspace } from "../hooks/useWorkspace";
 import CategorySelector from "../valuacion/CategorySelector";
@@ -54,13 +52,12 @@ function FreeChatPanel({ workspace }: WorkboardPanelProps) {
     const {
         chatMessages,
         isChatProcessing,
-        selectedAvatarId,
-        setSelectedAvatarId,
+        imageModeOn,
+        setImageModeOn,
         generatedImages,
         isGeneratingImage,
         handleSendChatMessage,
         handleGenerateImage,
-        setActiveModule,
         activeChatSessionId,
         chatSessions,
         isLoadingChatHistory,
@@ -78,7 +75,6 @@ function FreeChatPanel({ workspace }: WorkboardPanelProps) {
     const [showHistory, setShowHistory] = useState(false);
 
     const [inputValue, setInputValue] = useState("");
-    const [imageModeOn, setImageModeOn] = useState(false);
     const [editingImageUrl, setEditingImageUrl] = useState<string | null>(null);
     const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
     // Imagen generada que se está enviando a un blog de Mis Producciones.
@@ -88,13 +84,9 @@ function FreeChatPanel({ workspace }: WorkboardPanelProps) {
     // Con imágenes del panel elegidas como referencia se está en modo imagen;
     // salir del modo imagen las deja de usar.
     const isImageMode = imageModeOn || selectedStudioIds.length > 0;
-    const toggleImageMode = () => {
-        if (isImageMode) {
-            setImageModeOn(false);
-            clearStudioSelection();
-        } else {
-            setImageModeOn(true);
-        }
+    const exitImageMode = () => {
+        setImageModeOn(false);
+        clearStudioSelection();
     };
 
     useEffect(() => {
@@ -128,76 +120,6 @@ function FreeChatPanel({ workspace }: WorkboardPanelProps) {
 
     return (
         <div className="flex flex-col h-full">
-            {/* ===== MÓDULOS DESTACADOS ===== */}
-            <div className="border-b border-divider bg-gradient-to-r from-orange-50 to-purple-50 dark:from-slate-800 dark:to-slate-800 px-4 py-3">
-                <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">
-                    Herramientas IA
-                </p>
-                <div className="flex gap-3">
-                    <button
-                        onClick={() => setActiveModule("valuacion")}
-                        className="flex-1 flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-700 border-2 border-orange-200 dark:border-orange-800 hover:border-orange-400 dark:hover:border-orange-600 transition-all shadow-sm hover:shadow-md group"
-                    >
-                        <div className="w-9 h-9 rounded-lg bg-orange-100 dark:bg-orange-900/40 flex items-center justify-center group-hover:scale-110 transition-transform">
-                            <FaWandMagicSparkles size={16} className="text-orange-600" />
-                        </div>
-                        <div className="text-left">
-                            <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">Valuación IA</p>
-                            <p className="text-[11px] text-gray-500 dark:text-gray-400">Valuá objetos, servicios e imágenes</p>
-                        </div>
-                    </button>
-                    <button
-                        onClick={() => setActiveModule("match")}
-                        className="flex-1 flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-700 border-2 border-purple-200 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-600 transition-all shadow-sm hover:shadow-md group"
-                    >
-                        <div className="w-9 h-9 rounded-lg bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center group-hover:scale-110 transition-transform">
-                            <FaMagnifyingGlass size={16} className="text-purple-600" />
-                        </div>
-                        <div className="text-left">
-                            <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">Match IA</p>
-                            <p className="text-[11px] text-gray-500 dark:text-gray-400">Encontrá anuncios relevantes</p>
-                        </div>
-                    </button>
-                </div>
-            </div>
-
-            {/* ===== CONVERSACIÓN: historial y nueva ===== */}
-            <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-divider bg-white dark:bg-slate-900">
-                <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    {showHistory ? "Tus conversaciones" : "Conversación con Cubito"}
-                </span>
-                <div className="flex items-center gap-2">
-                    <Button
-                        size="sm"
-                        variant="bordered"
-                        radius="full"
-                        startContent={<FaPlus size={11} />}
-                        onPress={() => {
-                            startNewChat();
-                            setShowHistory(false);
-                        }}
-                        isDisabled={isChatProcessing || isGeneratingImage}
-                    >
-                        Nueva
-                    </Button>
-                    <Button
-                        size="sm"
-                        variant={showHistory ? "solid" : "bordered"}
-                        color={showHistory ? "warning" : "default"}
-                        radius="full"
-                        startContent={<FaClockRotateLeft size={12} />}
-                        aria-label="Historial de conversaciones"
-                        onPress={() => {
-                            const next = !showHistory;
-                            setShowHistory(next);
-                            if (next) loadChatSessions();
-                        }}
-                    >
-                        Historial
-                    </Button>
-                </div>
-            </div>
-
             {showHistory ? (
                 <div className="flex-1 overflow-hidden">
                     <ChatHistory
@@ -229,7 +151,7 @@ function FreeChatPanel({ workspace }: WorkboardPanelProps) {
                                 Chateá con Cubito
                             </p>
                             <p className="text-sm text-gray-400 mt-1 max-w-sm">
-                                Preguntame lo que quieras, pedí que genere imágenes (también a partir de tus fotos: subilas en el panel de imágenes), o usá las herramientas de Valuación y Match de arriba.
+                                Preguntame lo que quieras, pedí que genere imágenes (también a partir de tus fotos: subilas en el panel de imágenes), o usá las Herramientas IA (Generar imagen, Valuación y Match).
                             </p>
                         </div>
                     </div>
@@ -246,11 +168,15 @@ function FreeChatPanel({ workspace }: WorkboardPanelProps) {
                                 className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                             >
                                 <div
-                                    className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm ${msg.role === "user"
-                                        ? "bg-service text-white rounded-br-none"
-                                        : "bg-gray-100 dark:bg-slate-700 text-gray-900 dark:text-white rounded-bl-none"
-                                        }`}
+                                    className={
+                                        msg.role === "user"
+                                            ? "max-w-[80%] px-4 py-2.5 rounded-2xl rounded-br-none text-sm bg-service text-white"
+                                            : "w-full text-gray-900 dark:text-white"
+                                    }
                                 >
+                                    {msg.role !== "user" && (
+                                        <p className="text-sm md:text-base font-semibold mb-1">Cubito dice:</p>
+                                    )}
                                     {isImageMsg && imageData ? (
                                         <div className="space-y-2">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -337,23 +263,18 @@ function FreeChatPanel({ workspace }: WorkboardPanelProps) {
 
             {/* ===== INPUT AREA ===== */}
             <div className="border-t border-divider p-3 bg-white dark:bg-slate-900 shrink-0">
-                <div className="flex items-center gap-2 mb-2">
-                    <AvatarSelector
-                        selectedAvatarId={selectedAvatarId}
-                        onSelect={setSelectedAvatarId}
-                        isDisabled={isChatProcessing || isGeneratingImage}
-                    />
-                    <Button
+                {isImageMode && (
+                    <Chip
+                        color="secondary"
+                        variant="flat"
                         size="sm"
-                        variant={isImageMode ? "shadow" : "flat"}
-                        color={isImageMode ? "secondary" : "default"}
-                        startContent={<FaImage size={12} />}
-                        onPress={toggleImageMode}
-                        className="min-w-fit"
+                        startContent={<FaImage size={11} />}
+                        onClose={exitImageMode}
+                        className="mb-2 px-2"
                     >
-                        {isImageMode ? "Modo imagen" : "Generar imagen"}
-                    </Button>
-                </div>
+                        Modo imagen
+                    </Chip>
+                )}
                 {isImageMode && selectedStudio.length > 0 && (
                     <div className="flex items-center gap-2 mb-2">
                         <div className="flex gap-1.5">
@@ -396,7 +317,7 @@ function FreeChatPanel({ workspace }: WorkboardPanelProps) {
                             }
                             isDisabled={isChatProcessing || isGeneratingImage}
                             isInvalid={isImagePromptTooLong}
-                            description={`${inputValue.length}/${IMAGE_PROMPT_MAX_LENGTH} · Enter para enviar · Shift+Enter para un renglón nuevo`}
+                            showHint={false}
                         />
                     ) : (
                         <ChatTextarea
@@ -405,6 +326,7 @@ function FreeChatPanel({ workspace }: WorkboardPanelProps) {
                             onSend={submitInput}
                             placeholder="Escribí tu mensaje a Cubito..."
                             isDisabled={isChatProcessing || isGeneratingImage}
+                            showHint={false}
                         />
                     )}
                     <Button
@@ -417,6 +339,45 @@ function FreeChatPanel({ workspace }: WorkboardPanelProps) {
                         <FaPaperPlane size={14} />
                     </Button>
                 </form>
+                <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                    <p className="text-xs text-gray-400">
+                        {isImageMode && `${inputValue.length}/${IMAGE_PROMPT_MAX_LENGTH}`}
+                        <span className="max-md:hidden">
+                            {isImageMode && " · "}
+                            Enter para enviar · Shift+Enter para un renglón nuevo
+                        </span>
+                    </p>
+                    <div className="flex items-center gap-2 ml-auto">
+                        <Button
+                            size="sm"
+                            variant="bordered"
+                            radius="full"
+                            startContent={<FaPlus size={11} />}
+                            onPress={() => {
+                                startNewChat();
+                                setShowHistory(false);
+                            }}
+                            isDisabled={isChatProcessing || isGeneratingImage}
+                        >
+                            Nueva
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant={showHistory ? "solid" : "bordered"}
+                            color={showHistory ? "warning" : "default"}
+                            radius="full"
+                            startContent={<FaClockRotateLeft size={12} />}
+                            aria-label="Historial de conversaciones"
+                            onPress={() => {
+                                const next = !showHistory;
+                                setShowHistory(next);
+                                if (next) loadChatSessions();
+                            }}
+                        >
+                            Historial
+                        </Button>
+                    </div>
+                </div>
             </div>
 
             {/* Image Editor Modal for generated images */}

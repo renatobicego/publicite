@@ -70,6 +70,8 @@ export function useWorkspace() {
   const [chatMessages, setChatMessages] = useState<WorkspaceMessage[]>([]);
   const [isChatProcessing, setIsChatProcessing] = useState(false);
   const [selectedAvatarId, setSelectedAvatarId] = useState<string | null>(null);
+  // Modo "generar imagen" del chat libre: lo prende el botón de Herramientas IA.
+  const [imageModeOn, setImageModeOn] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<{ id: string; base64: string; prompt: string }[]>([]);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
 
@@ -768,6 +770,8 @@ export function useWorkspace() {
     isChatProcessing,
     selectedAvatarId,
     setSelectedAvatarId,
+    imageModeOn,
+    setImageModeOn,
     generatedImages,
     isGeneratingImage,
     handleSendChatMessage,

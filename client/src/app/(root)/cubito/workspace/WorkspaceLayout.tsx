@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Tabs, Tab } from "@nextui-org/react";
 import { FaImages, FaChalkboard, FaBookmark } from "react-icons/fa6";
 import { useWorkspace } from "./hooks/useWorkspace";
@@ -8,11 +8,11 @@ import ReferencesPanel from "./panels/ReferencesPanel";
 import WorkboardPanel from "./panels/WorkboardPanel";
 import ResultsPanel from "./panels/ResultsPanel";
 import ImageStudioPanel from "./panels/ImageStudioPanel";
-import TokenDisplay from "./shared/TokenDisplay";
-import ModeSelector from "./shared/ModeSelector";
+import AiToolsPanel from "./panels/AiToolsPanel";
 
 export default function WorkspaceLayout() {
     const workspace = useWorkspace();
+    const [mobileTab, setMobileTab] = useState("board");
 
     // Initialize sessionId on mount
     useEffect(() => {
@@ -44,22 +44,14 @@ export default function WorkspaceLayout() {
     return (
         // Marco del tablero: sin borde se fundía con el fondo de la página.
         <div className="flex flex-col h-[calc(100vh-220px)] min-h-[600px] overflow-hidden rounded-2xl border-2 border-default-300 dark:border-slate-600 bg-white dark:bg-slate-900 shadow-md">
-            {/* Top bar: Mode selector + Token display */}
-            <div className="flex items-center justify-between px-4 py-2 border-b border-divider bg-white dark:bg-slate-900">
-                <ModeSelector
-                    activeMode={workspace.activeMode}
-                    onModeChange={workspace.setActiveMode}
-                />
-                <TokenDisplay tokenStatus={workspace.tokenStatus} />
-            </div>
-
             {/* Main 3-panel area - Desktop: grid, Mobile: tabs */}
             <div className="flex-1 overflow-hidden">
                 {/* Desktop layout. El panel izquierdo cambia: referencias en
                     Valuación / Match, imágenes del generador en el chat libre. */}
                 <div className="hidden md:grid md:grid-cols-[250px_1fr_280px] h-full">
-                    <div className="border-r border-divider overflow-y-auto">
-                        {leftPanel}
+                    <div className="border-r border-divider flex flex-col min-h-0">
+                        <div className="flex-1 min-h-0 overflow-y-auto">{leftPanel}</div>
+                        <AiToolsPanel workspace={workspace} />
                     </div>
                     <div className="overflow-y-auto flex flex-col h-full">
                         <WorkboardPanel workspace={workspace} />
@@ -76,12 +68,14 @@ export default function WorkspaceLayout() {
                         variant="solid"
                         color="primary"
                         fullWidth
-                        defaultSelectedKey="board"
+                        selectedKey={mobileTab}
+                        onSelectionChange={(key) => setMobileTab(String(key))}
                         classNames={{ tabList: "rounded-none" }}
                     >
                         <Tab key="refs" title={<FaImages size={16} />}>
                             <div className="overflow-y-auto h-[calc(100%-48px)]">
                                 {leftPanel}
+                                <AiToolsPanel workspace={workspace} onToolSelect={() => setMobileTab("board")} />
                             </div>
                         </Tab>
                         <Tab key="board" title={<FaChalkboard size={16} />}>
