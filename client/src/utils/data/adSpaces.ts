@@ -276,6 +276,9 @@ export const adSpacePayload = (data: AdSpaceData): AdSpaceData => {
       out[key] = value ?? null;
     }
   }
+  // La API lo exige como texto: en vía pública va vacío (no se pide) y el
+  // server lo completa con el nombre de la empresa.
+  out.mediaName = out.mediaName ?? "";
   return out as unknown as AdSpaceData;
 };
 

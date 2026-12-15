@@ -210,9 +210,9 @@ const CreateService = ({
             </PrimaryButton>
             {Object.keys(errors).length > 0 && (
               <p className="text-danger text-sm">
-                {errors.imagesUrls
-                  ? errors.imagesUrls
-                  : "Por favor corrija los errores"}
+                {errors.imagesUrls ??
+                  (errors as { adSpace?: string }).adSpace ??
+                  "Por favor corrija los errores"}
               </p>
             )}
           </>
