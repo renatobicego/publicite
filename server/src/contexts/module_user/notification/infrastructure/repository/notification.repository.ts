@@ -169,11 +169,16 @@ export class NotificationRepository implements NotificationRepositoryInterface {
       if (!userNotificationResponse)
         return { notifications: [], hasMore: false };
 
-      const hasMore = userNotificationResponse.length > page * limit;
-      const notificationResponse: any = userNotificationResponse.slice(
-        0,
-        limit,
-      );
+      // Se piden `limit + 1` desde el salto: si llega uno de más, hay otra página.
+      const hasMore = userNotificationResponse.length > limit;
+      // Un aviso de contacto cuyo anuncio ya no existe (borrado antes de que
+      // se borraran sus avisos) no se muestra: sin el anuncio no hay qué ver.
+      const notificationResponse: any = userNotificationResponse
+        .slice(0, limit)
+        .filter((notification: any) => {
+          const contactSeller = notification?.frontData?.contactSeller;
+          return !contactSeller || !!contactSeller.post;
+        });
 
       return {
         notifications: notificationResponse,

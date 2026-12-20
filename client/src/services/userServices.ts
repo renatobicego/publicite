@@ -446,7 +446,10 @@ export const getNotifications = async (
     };
   }
   try {
-    const { data } = await query({
+    // errorPolicy "all": si un dato opcional de una notificación falla, llega
+    // vacío y el resto de la lista se muestra igual (con el default, un solo
+    // error descarta la respuesta entera).
+    const { data, errors } = await query({
       query: getAllNotificationsQuery,
       variables: {
         getAllNotificationsFromUserByIdId: user.sessionClaims.metadata.mongoId,
@@ -458,10 +461,18 @@ export const getNotifications = async (
           Authorization: await user.getToken({ template: "testing" }),
         },
       },
+      errorPolicy: "all",
     });
+    if (errors?.length) console.log(errors);
+    const result = data?.getAllNotificationsFromUserById;
+    if (!result) {
+      return {
+        error: "Error al traer las notificaciones.",
+      };
+    }
     return {
-      items: data.getAllNotificationsFromUserById.notifications || [],
-      hasMore: data.getAllNotificationsFromUserById.hasMore,
+      items: result.notifications || [],
+      hasMore: result.hasMore,
     };
   } catch (error: ApolloError | any) {
     console.log(error);

@@ -8,7 +8,7 @@ export class PostContactSeller {
   @Field(() => String)
   title: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   description: string;
 
   @Field(() => String)
@@ -56,7 +56,8 @@ export class ClientContactSeller {
 
 @ObjectType()
 export class front_data_CONTACTSELLER {
-  @Field(() => PostContactSeller)
+  // Opcional: si el anuncio se borró, el aviso no rompe la lista entera.
+  @Field(() => PostContactSeller, { nullable: true })
   post: PostContactSeller;
 
   @Field(() => ClientContactSeller)

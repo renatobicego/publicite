@@ -236,6 +236,17 @@ export class PostRepository implements PostRepositoryInterface {
             },
             { session },
           ),
+
+          // Los avisos de "te contactaron por este anuncio" buscan el anuncio
+          // al listarse: sin él quedan rotos, así que se van con el anuncio.
+          // Se usa la colección directo para no depender del módulo de
+          // notificaciones.
+          this.connection
+            .collection('Notifications')
+            .deleteMany(
+              { 'frontData.contactSeller.post': postDeleted._id },
+              { session },
+            ),
         );
 
         await Promise.all(deletePromises);

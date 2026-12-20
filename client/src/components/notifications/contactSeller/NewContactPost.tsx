@@ -33,6 +33,8 @@ const NewContactPost = ({
   } = notification;
   const { deleteNotification } = useNotificationsContext();
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  // El anuncio puede haberse borrado: sin él no hay nada que mostrar.
+  if (!post || !client) return null;
   const messageToDisplay = `${client.name} ${client.lastName} te ha contactado por el anuncio de "${post.title}".`;
 
   const getNotificationOptionsList = () => {
