@@ -13,7 +13,7 @@ import { FaFilePdf, FaPaperclip, FaUpload } from "react-icons/fa6";
 
 import { attachFacturaToInvoice } from "@/services/adminServices";
 import { AdminInvoice, PAYMENT_STATUS_LABELS } from "@/types/adminTypes";
-import { useUploadThing } from "@/utils/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
 import { toastifyError, toastifySuccess } from "@/utils/functions/toastify";
 import { formatAdminDate } from "@/utils/functions/adminInvoices";
 
@@ -36,7 +36,7 @@ export default function AttachFacturaModal({
   const [file, setFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const { startUpload } = useUploadThing("uploadSingleFile", {
+  const { startUpload } = useFileUpload("invoices", {
     onUploadError: (e) => toastifyError(`Error al subir la factura: ${e.message}`),
   });
 
@@ -67,7 +67,7 @@ export default function AttachFacturaModal({
 
     try {
       const uploaded = await startUpload([file]);
-      const url = uploaded?.[0]?.ufsUrl ?? uploaded?.[0]?.url;
+      const url = uploaded?.[0]?.url;
       if (!url) {
         toastifyError("No se pudo subir la factura. Intentá de nuevo.");
         return;

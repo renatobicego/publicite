@@ -1,7 +1,8 @@
 import { PostCalificationNotification } from "@/types/postTypes";
 import { Image, Modal, ModalBody, ModalContent } from "@nextui-org/react";
 import ReviewPostForm from "./ReviewPostForm";
-import { FILE_URL } from "@/utils/data/urls";
+import { getFileUrl } from "@/utils/functions/fileUrl";
+
 
 const ReviewPost = ({
   isOpen,
@@ -34,7 +35,7 @@ const ReviewPost = ({
             <>
               <ModalBody className="flex gap-4 md:flex-row py-6 max-h-[80vh] overflow-y-auto">
                 <Image
-                  src={FILE_URL + post.imagesUrls[0]}
+                  src={getFileUrl(post.imagesUrls[0])}
                   classNames={{
                     wrapper: "w-4/5 h-fit flex-shrink-0 md:w-2/5",
                   }}

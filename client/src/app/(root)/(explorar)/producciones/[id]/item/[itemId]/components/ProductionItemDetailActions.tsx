@@ -93,7 +93,8 @@ const ProductionItemDetailActions = ({
         toastifyError(res.error);
         return;
       }
-      // Limpieza de los archivos del ítem en UploadThing.
+      // Los archivos de Firebase Storage los borra el server con el ítem; acá
+      // sólo se limpian los anteriores, de UploadThing.
       await cleanupItemFiles(item);
       toastifySuccess("Eliminado");
       // Vuelve a la carpeta donde estaba el ítem.

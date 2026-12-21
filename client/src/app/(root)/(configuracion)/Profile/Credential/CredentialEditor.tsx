@@ -35,7 +35,7 @@ const CredentialEditor = ({
 }) => {
   const { user } = useUser();
   const router = useRouter();
-  const { submitFiles, progress, deleteFile } = useUploadImage();
+  const { submitFiles, progress, deleteFile } = useUploadImage("credentials");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [saved, setSaved] = useState<CredentialSettings>(credential);
@@ -94,7 +94,7 @@ const CredentialEditor = ({
       toastifyError(res.error);
       return;
     }
-    // La foto anterior ya no la usa nadie: se borra de UploadThing.
+    // La foto anterior ya no la usa nadie: se borra del almacenamiento.
     const previous = res.previousCredentialPhotoUrl;
     if (previous && previous !== photo) await deleteFile(previous);
     setSaved({ credentialPhotoUrl: photo, credentialColor: color });

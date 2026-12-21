@@ -4,9 +4,9 @@ import Header from "@editorjs/header";
 import List from "@editorjs/list";
 import Image from "@editorjs/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useUploadThing } from "@/utils/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
 import { toastifyError, toastifySuccess } from "@/utils/functions/toastify";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
 import PrimaryButton from "@/components/buttons/PrimaryButton";
 import {
   createNovelty,
@@ -56,9 +56,9 @@ const FormBlogPost = ({
     []
   );
 
-  const { startUpload } = useUploadThing("fileUploader", {
+  const { startUpload } = useFileUpload("novelties", {
     onUploadError: (e) => {
-      toastifyError(`Error al subir el archivo/imagen: ${e.name}`);
+      toastifyError(`Error al subir el archivo/imagen: ${e.message}`);
     },
   });
 

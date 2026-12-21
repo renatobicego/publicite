@@ -1,8 +1,9 @@
 "use client";
-import { FILE_URL } from "@/utils/data/urls";
+
 import { isVideo } from "@/utils/functions/utils";
 import { Image } from "@nextui-org/react";
 import { useState } from "react";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const Images = ({ images, title }: { images: string[]; title: string }) => {
   const [activeImage, setActiveImage] = useState(0);
@@ -13,13 +14,13 @@ const Images = ({ images, title }: { images: string[]; title: string }) => {
     >
       {isVideo(images[activeImage], true) ? (
         <video
-          src={FILE_URL + images[activeImage].replace("video", "")}
+          src={getFileUrl(images[activeImage], { video: true })}
           controls
           className={`h-[40vh] lg:h-[60vh] border border-primary shadow md:max-lg:w-4/5 `}
         />
       ) : (
         <Image
-          src={FILE_URL + images[activeImage]}
+          src={getFileUrl(images[activeImage])}
           width="100%"
           height="100%"
           alt={"Foto seleccionada de " + title}
@@ -35,14 +36,14 @@ const Images = ({ images, title }: { images: string[]; title: string }) => {
           return isVideo(image, true) ? (
             <video
               key={index}
-              src={FILE_URL + image.replace("video", "")}
+              src={getFileUrl(image, { video: true })}
               onClick={() => setActiveImage(index)}
               className="h-20 w-24 md:h-24 md:w-32 xl:h-32 xl:w-40 object-cover shrink-0 hover:cursor-pointer"
             />
           ) : (
             <Image
               key={index}
-              src={FILE_URL + image}
+              src={getFileUrl(image)}
               onClick={() => setActiveImage(index)}
               alt={"Foto de " + title + " número " + (index + 1)}
               isZoomed

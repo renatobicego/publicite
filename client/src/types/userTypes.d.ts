@@ -26,7 +26,7 @@ export interface User {
   addressPrivacy: UserRelation | "none" | "all";
   /** ID decorativo de la credencial (SP-XXXX-XXXX). */
   credentialId?: string | null;
-  /** Foto de la credencial (key de UploadThing). Sin ella se usa la de perfil. */
+  /** Foto de la credencial (key del archivo: Firebase Storage o UploadThing). Sin ella se usa la de perfil. */
   credentialPhotoUrl?: string | null;
   /** Color decorativo del recuadro de la credencial (#rrggbb). */
   credentialColor?: string | null;

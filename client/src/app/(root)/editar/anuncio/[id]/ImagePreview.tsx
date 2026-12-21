@@ -1,10 +1,11 @@
-import { FILE_URL } from "@/utils/data/urls";
+
 import { toastifyError } from "@/utils/functions/toastify";
 import { isVideo } from "@/utils/functions/utils";
 import { Button, Image, Tooltip } from "@nextui-org/react";
 import { Dispatch, memo, SetStateAction } from "react";
 import { FaCheck, FaPlus } from "react-icons/fa6";
 import { IoClose } from "react-icons/io5";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const ImagePreview = ({
   image,
@@ -48,7 +49,7 @@ const ImagePreview = ({
     >
       {isVideo(image, true) ? (
         <video
-          src={FILE_URL + image.replace("video", "")}
+          src={getFileUrl(image, { video: true })}
           controls
           className={`object-cover size-20 md:size-24 lg:size-28 xl:size-32 rounded-lg md:rounded-xl xl:rounded-2xl ${
             isBeingDeleted ? "opacity-50" : ""
@@ -56,7 +57,7 @@ const ImagePreview = ({
         />
       ) : (
         <Image
-          src={FILE_URL + image}
+          src={getFileUrl(image)}
           alt={"imagen anterior"}
           className={`object-cover size-20 md:size-24 lg:size-28 xl:size-32 max-md:rounded-lg`}
           classNames={{

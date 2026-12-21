@@ -9,11 +9,12 @@ import {
   PostCalificationNotification,
   PostCalificationNotificationType,
 } from "@/types/postTypes";
-import { FILE_URL, POSTS } from "@/utils/data/urls";
+import { POSTS } from "@/utils/data/urls";
 import { parseIsoDate, showDate } from "@/utils/functions/dates";
 import { lazy, Suspense } from "react";
 import { postCalificationNotificationMessages } from "./notificationMessages";
 import { useNotificationsIsOpen } from "@/components/Header/Notifications/notificationsOptionsProvider";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 const ReviewPost = lazy(
   () => import("@/components/modals/ReviewModal/ReviewPost")
 );
@@ -98,7 +99,7 @@ const ReviewRequest = ({
         <NotificationImage>
           <Image
             radius="sm"
-            src={FILE_URL + imagesUrls[0]}
+            src={getFileUrl(imagesUrls[0])}
             alt={"foto de portada de" + post.title}
             className="h-full object-cover w-full"
             classNames={{

@@ -1,7 +1,8 @@
 import { Image } from "@nextui-org/react";
 import { NotificationImage } from "../NotificationCard";
 import { Group } from "@/types/groupTypes";
-import { FILE_URL } from "@/utils/data/urls";
+import { getFileUrl } from "@/utils/functions/fileUrl";
+
 
 const GroupImage = ({
   group,
@@ -14,7 +15,7 @@ const GroupImage = ({
         radius="full"
         src={
           group.profilePhotoUrl
-            ? FILE_URL + group.profilePhotoUrl
+            ? getFileUrl(group.profilePhotoUrl)
             : "/groupLogo.png"
         }
         alt={"foto de portada de" + group.name}

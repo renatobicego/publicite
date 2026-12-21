@@ -9,8 +9,8 @@ import { toastifyError, toastifySuccess } from "@/utils/functions/toastify";
 
 /**
  * Aviso dentro de la credencial propia cuando no tiene foto: sube la foto en el
- * momento (conserva el color elegido). Si el server la rechaza, se borra de
- * UploadThing.
+ * momento (conserva el color elegido). Si el server la rechaza, se borra del
+ * almacenamiento.
  */
 const CredentialPhotoPrompt = ({
   credentialColor,
@@ -18,7 +18,7 @@ const CredentialPhotoPrompt = ({
   credentialColor?: string | null;
 }) => {
   const router = useRouter();
-  const { submitFiles, deleteFile } = useUploadImage();
+  const { submitFiles, deleteFile } = useUploadImage("credentials");
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
 

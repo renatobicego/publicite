@@ -43,7 +43,7 @@ const OptionsDropdown = ({
   const shareGroupRef = useRef<() => void>(() => {});
   const { isOpen, onOpenChange, onOpen } = useDisclosure();
   const router = useRouter();
-  const { deleteFile } = useUploadImage();
+  const { deleteFile } = useUploadImage("groups");
   const isEmptyGroup = membersIds.length + admins.length === 0;
   const handleDeleteGroupClick = () => {
     if (deleteGroupRef.current) {

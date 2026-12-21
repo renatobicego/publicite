@@ -1,5 +1,5 @@
 import { GetContactSellersPetitionDTO } from "@/types/postTypes";
-import { FILE_URL } from "@/utils/data/urls";
+
 import {
   Card,
   CardBody,
@@ -17,6 +17,7 @@ import { useSocket } from "@/app/socketProvider";
 import { useUserData } from "@/app/(root)/providers/userDataProvider";
 import { toastifySuccess } from "@/utils/functions/toastify";
 import { handlePostCalificationNotificationError } from "@/components/notifications/postsCalification/actions";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const ContactPetitionCard = ({
   contactPetition,
@@ -73,7 +74,7 @@ const ContactPetitionCard = ({
         <CardHeader className="w-28 h-24 shrink lg:w-32 lg:h-28 2xl:w-36  2xl:h-32 p-2 justify-center">
           <Image
             radius="sm"
-            src={FILE_URL + post.imagesUrls[0]}
+            src={getFileUrl(post.imagesUrls[0])}
             alt={"foto de anuncio " + post.title}
             removeWrapper
             className=" w-full object-cover max-h-full"

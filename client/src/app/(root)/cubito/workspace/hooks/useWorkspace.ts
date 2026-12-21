@@ -35,7 +35,8 @@ import {
   deleteChatSessionService,
 } from "@/services/chatbotServices";
 import { ChatSessionSummary } from "@/types/chatbotTypes";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
+import { urlToFileKey } from "@/utils/functions/fileUrl";
 import { compressDataUrl } from "@/utils/functions/compressDataUrl";
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
@@ -80,7 +81,7 @@ export function useWorkspace() {
 
   // Panel de imágenes del chat libre: fotos propias o generadas que se usan
   // como referencia del generador. Viven sólo en el navegador (data URLs ya
-  // achicadas), así que no dejan archivos sueltos en UploadThing.
+  // achicadas), así que no dejan archivos sueltos en el almacenamiento.
   const [studioImages, setStudioImages] = useState<StudioImage[]>([]);
   const [selectedStudioIds, setSelectedStudioIds] = useState<string[]>([]);
 
@@ -285,9 +286,9 @@ export function useWorkspace() {
   const removeReference = useCallback((id: string) => {
     const ref = references.find((r) => r.id === id);
     setReferences((prev) => prev.filter((r) => r.id !== id));
-    // Delete from UploadThing to avoid orphaned files
+    // Se borra del almacenamiento para no dejar archivos huérfanos
     if (ref?.url) {
-      const key = ref.url.split("/").pop();
+      const key = urlToFileKey(ref.url);
       if (key) {
         deleteFilesService([key]).catch(() => {
           // Silent fail — not critical

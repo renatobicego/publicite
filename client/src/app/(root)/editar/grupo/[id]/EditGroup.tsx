@@ -26,7 +26,7 @@ const EditGroup = ({ groupData }: { groupData: Group }) => {
   };
   const router = useRouter();
   const [photoFile, setPhotoFile] = useState<File>();
-  const { submitFiles, progress, deleteFile } = useUploadImage();
+  const { submitFiles, progress, deleteFile } = useUploadImage("groups");
 
   const handleSubmit = async (
     values: EditGroupInterface,

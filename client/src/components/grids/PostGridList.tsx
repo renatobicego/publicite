@@ -16,9 +16,10 @@ import { useCallback } from "react";
 import { FaStar } from "react-icons/fa6";
 import SaveButton from "../buttons/SaveMagazine/SaveButton";
 import ShareButton from "../buttons/ShareButton";
-import { FILE_URL, POSTS } from "@/utils/data/urls";
+import { POSTS } from "@/utils/data/urls";
 import { MdQuestionAnswer } from "react-icons/md";
 import { formatTotal } from "@/utils/functions/utils";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const PostGridList = ({
   items,
@@ -53,7 +54,7 @@ const PostGridList = ({
             <div className="flex gap-2 2xl:gap-4 items-center justify-between">
               <Link href={`${POSTS}/${data._id}`}>
                 <Image
-                  src={FILE_URL + data.imagesUrls[0]}
+                  src={getFileUrl(data.imagesUrls[0])}
                   alt={data.title}
                   classNames={{
                     wrapper:

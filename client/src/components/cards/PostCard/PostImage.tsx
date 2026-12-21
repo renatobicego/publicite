@@ -1,12 +1,13 @@
 "use client";
 import { Button, CardHeader, Image, Link, Tooltip } from "@nextui-org/react";
 import SaveButton from "../../buttons/SaveMagazine/SaveButton";
-import { FILE_URL, POSTS } from "@/utils/data/urls";
+import { POSTS } from "@/utils/data/urls";
 import { Good, Service } from "@/types/postTypes";
 import { SignedIn } from "@clerk/nextjs";
 import ShareButton from "@/components/buttons/ShareButton";
 import { FaShare } from "react-icons/fa6";
 import { FaShareAlt } from "react-icons/fa";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const PostImage = ({
   post,
@@ -27,7 +28,7 @@ const PostImage = ({
         isDisabled={savePostMagazine}
       >
         <Image
-          src={FILE_URL + post.imagesUrls[0]}
+          src={getFileUrl(post.imagesUrls[0])}
           classNames={{
             wrapper: `!max-w-full w-full max-md:max-h-[45vw] md:max-lg:max-h-[25vw] `,
             img: `!max-w-full w-full object-cover max-md:max-h-[45vw] md:max-h-[25vw] ${

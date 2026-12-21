@@ -1,7 +1,7 @@
 import { PostAttachedFile } from "@/types/postTypes";
 import { FormikHelpers } from "formik";
 
-/** Keys de UploadThing de lo que el usuario quitó (sin el sufijo "video"). */
+/** Keys de los archivos (Firebase Storage o UploadThing) de lo que el usuario quitó (sin el sufijo "video"). */
 export const removedFileKeys = (
   deletedImages: string[],
   prevAttachedFilesDeleted: PostAttachedFile[]

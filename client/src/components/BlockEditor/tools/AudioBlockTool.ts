@@ -1,7 +1,7 @@
 import { MediaBlockTool } from "./mediaBlockTool";
 
 /**
- * Bloque de audio para Editor.js. Sube el archivo a UploadThing (vía el
+ * Bloque de audio para Editor.js. Sube el archivo (Firebase Storage) (vía el
  * `uploader` de la config) y muestra un reproductor nativo como preview
  * dentro del editor; el render final "lindo" (tarjeta + waveform) lo hace
  * `BlockRenderer` fuera del editor.

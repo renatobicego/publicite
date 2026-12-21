@@ -7,14 +7,14 @@ import { UIMessage } from "ai";
 import { useCreateAdWizard } from "./CreateAdWizard/useCreateAdWizard";
 import { createPost } from "@/app/server/postActions";
 import { getLocalTimeZone, today } from "@internationalized/date";
-import { useUploadThing } from "@/utils/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
 import imageCompression from "browser-image-compression";
 import { useRouter } from "@bprogress/next/app";
 import { POSTS } from "@/utils/data/urls";
 import { useUser } from "@clerk/nextjs";
 import { getUserActivePostandActiveRelationsNumber } from "@/services/subscriptionServices";
 import { ChatSessionSummary } from "@/types/chatbotTypes";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
 
 /**
  * Shared hook that encapsulates all chatbot logic.
@@ -42,9 +42,9 @@ export function useChatbot() {
   const router = useRouter();
   const { user } = useUser();
 
-  const { startUpload } = useUploadThing("fileUploader", {
+  const { startUpload } = useFileUpload("posts", {
     onUploadError: (e) => {
-      toastifyError(`Error al subir el archivo/imagen: ${e.name}`);
+      toastifyError(`Error al subir el archivo/imagen: ${e.message}`);
     },
   });
 

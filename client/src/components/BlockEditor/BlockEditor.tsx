@@ -12,14 +12,14 @@ import {
   useMemo,
   useRef,
 } from "react";
-import { useUploadThing } from "@/utils/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
 import { toastifyError } from "@/utils/functions/toastify";
 import {
   ALLOWED_IMAGE_ACCEPT,
   INVALID_IMAGE_FORMAT_MESSAGE,
   isAllowedImageFile,
 } from "@/utils/functions/imageFormats";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
 import { AudioBlockTool } from "./tools/AudioBlockTool";
 import { VideoBlockTool } from "./tools/VideoBlockTool";
 import { YouTubeBlockTool } from "./tools/YouTubeBlockTool";
@@ -41,7 +41,7 @@ import FormatToolbar from "./FormatToolbar";
 const inlineTool = (tool: unknown) => tool as ToolConstructable;
 
 /**
- * Extrae las claves de UploadThing de un bloque para el cleanup de archivos.
+ * Extrae las keys de archivos de un bloque para el cleanup de archivos.
  * - image/audio/video guardan una única `data.file.key`.
  * - photoGrid guarda un array `data.images[].key`.
  */
@@ -60,10 +60,12 @@ const extractMediaKeys = (block: {
   return [];
 };
 
-/** Borra de UploadThing una key, respetando el sufijo "video" del proyecto. */
+/**
+ * Borra un archivo por su key (Firebase Storage o UploadThing).
+ * `deleteFilesService` ya le quita el sufijo "video".
+ */
 const deleteMediaKey = (key: string) => {
-  const realKey = key.endsWith("video") ? key.replace("video", "") : key;
-  deleteFilesService([realKey]);
+  deleteFilesService([key]);
 };
 
 /**
@@ -83,7 +85,7 @@ interface BlockEditorProps {
   autofocus?: boolean;
   /**
    * Si es `true`, cuando se elimina un bloque de imagen se borra su archivo de
-   * UploadThing automáticamente. Default: true.
+   * el almacenamiento automáticamente. Default: true.
    */
   cleanupRemovedImages?: boolean;
   /** Se dispara en cada cambio con el `OutputData` actual. */
@@ -194,7 +196,7 @@ const i18n = {
  * Editor de bloques reutilizable basado en Editor.js.
  *
  * Encapsula la instancia de `EditorJS`, sus plugins (header, list, image),
- * la subida de imágenes a UploadThing y la internacionalización en español.
+ * la subida de archivos (Firebase Storage) y la internacionalización en español.
  * El contenido se obtiene de forma imperativa vía `ref` (`save()`), de modo que
  * el componente padre decide cuándo persistir. Es agnóstico de la entidad
  * (Novedades, artículos de Mis Producciones, etc.).
@@ -212,7 +214,7 @@ const BlockEditor = forwardRef<BlockEditorHandle, BlockEditorProps>(
     ref
   ) => {
     const ejInstance = useRef<EditorJS | null | undefined>(undefined);
-    // Claves de UploadThing de bloques con archivo (imagen, audio, video),
+    // Keys de archivos de bloques con archivo (imagen, audio, video),
     // para poder borrar del storage lo que se sacó del editor.
     const previousMediaKeys = useRef<Set<string>>(new Set());
     // El editor se monta una sola vez, así que el `onChange` del padre se lee
@@ -226,9 +228,9 @@ const BlockEditor = forwardRef<BlockEditorHandle, BlockEditorProps>(
       [reactId]
     );
 
-    const { startUpload } = useUploadThing("fileUploader", {
+    const { startUpload } = useFileUpload("editor", {
       onUploadError: (e) => {
-        toastifyError(`Error al subir el archivo: ${e.name}`);
+        toastifyError(`Error al subir el archivo: ${e.message}`);
       },
     });
 
@@ -270,10 +272,10 @@ const BlockEditor = forwardRef<BlockEditorHandle, BlockEditorProps>(
             content?.blocks?.forEach((block) => {
               extractMediaKeys(block).forEach((key) => currentKeys.add(key));
             });
-            // Borrar de UploadThing los archivos que se sacaron del editor.
+            // Borrar del almacenamiento los archivos que se sacaron del editor.
             // Los keys de video llevan el sufijo "video" (convención del
-            // proyecto); hay que quitarlo para que UploadThing reconozca el
-            // key real.
+            // proyecto); lo quita `deleteFilesService` antes de borrar
+            // el archivo real.
             previousMediaKeys.current.forEach((key) => {
               if (!currentKeys.has(key)) deleteMediaKey(key);
             });
@@ -353,14 +355,14 @@ const BlockEditor = forwardRef<BlockEditorHandle, BlockEditorProps>(
           photoGrid: {
             class: PhotoGridBlockTool,
             config: {
-              // Sube cada foto a UploadThing y guarda `{ url, key }`.
+              // Sube cada foto y guarda `{ url, key }`.
               uploader: async (file: File) => {
                 const res = await startUpload([file]);
                 if (!res?.[0]) return undefined;
                 return { url: res[0].url, key: res[0].key };
               },
               onUploadError: (message: string) => toastifyError(message),
-              // Al quitar una foto del grid, borrarla también de UploadThing.
+              // Al quitar una foto del grid, borrarla también del almacenamiento.
               onRemoveImage: (image: PhotoGridImage) => {
                 if (image?.key) deleteFilesService([image.key]);
               },

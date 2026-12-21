@@ -1,7 +1,8 @@
-import { FILE_URL } from "@/utils/data/urls";
+
 import { Badge, Image } from "@nextui-org/react";
 import React from "react";
 import { MdQuestionAnswer } from "react-icons/md";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const PostActivityImage = ({
   isPetition,
@@ -25,7 +26,7 @@ const PostActivityImage = ({
       >
         <Image
           className="object-cover w-20 h-16 rounded-md"
-          src={FILE_URL + image}
+          src={getFileUrl(image)}
           alt={"foto de anuncio " + postTitle}
         />
       </Badge>
@@ -38,7 +39,7 @@ const PostActivityImage = ({
   return (
     <Image
       className="object-cover w-20 h-16 rounded-md"
-      src={FILE_URL + image}
+      src={getFileUrl(image)}
       alt={"foto de anuncio " + postTitle}
     />
   );

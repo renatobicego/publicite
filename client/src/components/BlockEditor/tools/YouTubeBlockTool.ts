@@ -17,7 +17,7 @@ export interface YouTubeBlockData {
 
 /**
  * Bloque "Video de YouTube" para Editor.js: se pega el link y queda el
- * reproductor embebido. No sube nada a UploadThing ni ocupa almacenamiento.
+ * reproductor embebido. No sube ningún archivo ni ocupa almacenamiento.
  * El render final lo hace `BlockRenderer` (`YouTubeEmbed`).
  */
 export class YouTubeBlockTool implements BlockTool {

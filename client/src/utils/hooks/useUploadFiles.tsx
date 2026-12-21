@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import { useUploadThing } from "../uploadThing";
+import { useFileUpload } from "./useFileUpload";
 import { toastifyError } from "../functions/toastify";
 import { AttachedFileValues } from "@/types/postTypes";
 import { FormikHelpers } from "formik";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
 import imageCompression from "browser-image-compression";
 import { getProductionLimits } from "@/app/server/productionActions";
 import { isProductionActionError } from "../functions/productionErrorHandler";
@@ -17,20 +17,24 @@ const useUploadFiles = (
 ) => {
   const [progress, setProgress] = useState(0);
   // Keys subidas en el último envío: si el server rechaza el anuncio (ej. sin
-  // espacio), se borran de UploadThing con `discardUploaded`.
+  // espacio), se borran del almacenamiento con `discardUploaded`.
   const lastUploadedKeys = useRef<string[]>([]);
-  const { startUpload } = useUploadThing("fileUploader", {
-    onUploadError: (e) => {
-      toastifyError(`Error al subir el archivo/imagen: ${e.name}`);
+  const uploadOptions = {
+    onUploadError: (e: { message: string }) => {
+      toastifyError(`Error al subir el archivo/imagen: ${e.message}`);
     },
     onClientUploadComplete: () => {
       setProgress(0);
     },
-
-    onUploadProgress: (value) => {
+    onUploadProgress: (value: number) => {
       setProgress(value);
     },
-  });
+  };
+  const { startUpload } = useFileUpload("posts", uploadOptions);
+  const { startUpload: startCurriculumUpload } = useFileUpload(
+    "curriculums",
+    uploadOptions
+  );
 
   const submitFiles = async (values: any, actions: FormikHelpers<any>) => {
     if (isPetition && !attachedFiles.length) {
@@ -168,7 +172,7 @@ const useUploadFiles = (
     return values;
   };
 
-  /** Borra de UploadThing lo subido en el último envío (anuncio rechazado). */
+  /** Borra lo subido en el último envío (anuncio rechazado). */
   const discardUploaded = async () => {
     const keys = lastUploadedKeys.current;
     lastUploadedKeys.current = [];
@@ -187,7 +191,7 @@ const useUploadFiles = (
 
   const uploadCurriculum = async (file: File): Promise<string | undefined> => {
     try {
-      const res = await startUpload([file]);
+      const res = await startCurriculumUpload([file]);
       if (!res || !res.length) {
         toastifyError("Error al subir el curriculum. Por favor intenta de nuevo.");
         return undefined;

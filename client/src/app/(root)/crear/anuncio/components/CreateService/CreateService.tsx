@@ -19,7 +19,7 @@ import { POSTS } from "@/utils/data/urls";
 import { useRouter } from "@bprogress/next/app";
 import RequiredFieldsMsg from "@/components/chips/RequiredFieldsMsg";
 import { useAttachedFiles } from "../CreateForm/inputs/AccordionInputs/AttachedFIles/AttachedFilesContext";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
 import { CustomDateInput } from "@/components/inputs/CustomInputs";
 import AdSpaceInputs from "../CreateAdSpace/AdSpaceInputs";
 import { adSpaceValidation } from "../CreateAdSpace/adSpaceValidation";

@@ -7,12 +7,13 @@ import {
   NotificationOptions,
 } from "../NotificationCard";
 import { ContactSellerNotification } from "@/types/postTypes";
-import { FILE_URL, POSTS } from "@/utils/data/urls";
+import { POSTS } from "@/utils/data/urls";
 import { parseIsoDate, showDate } from "@/utils/functions/dates";
 import { lazy, Suspense } from "react";
 import { checkAndAddDeleteNotification } from "../deleteNotification";
 import { useNotificationsContext } from "@/app/(root)/providers/notificationsProvider";
 import { useNotificationsIsOpen } from "@/components/Header/Notifications/notificationsOptionsProvider";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 const ContactPetition = lazy(
   () => import("@/components/modals/ContactPetition/ContactPetition")
 );
@@ -62,7 +63,7 @@ const NewContactPost = ({
           radius="sm"
           src={
             "imagesUrls" in post && post.imagesUrls
-              ? FILE_URL + post.imagesUrls[0]
+              ? getFileUrl(post.imagesUrls[0])
               : "/logo.png"
           }
           alt={"foto de portada de" + post.title}

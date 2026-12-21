@@ -25,7 +25,7 @@ import {
 } from "@nextui-org/react";
 import PrimaryButton from "@/components/buttons/PrimaryButton";
 import { toastifyError, toastifySuccess } from "@/utils/functions/toastify";
-import { FILE_URL } from "@/utils/data/urls";
+
 import {
   bulkDeletePosts,
   bulkUpdatePostFrequency,
@@ -44,6 +44,7 @@ import {
   PostVisibility,
 } from "@/types/postSeudoBaseTypes";
 import { frequencyPriceItems } from "@/utils/data/selectData";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 type BulkKind = "price" | "frequency" | "visibility" | "delete";
 
@@ -343,7 +344,7 @@ const PostsSeudoBaseTable = ({ authorId }: { authorId: string }) => {
                     <Image
                       removeWrapper
                       alt={row.title}
-                      src={`${FILE_URL}${row.imageUrl}`}
+                      src={getFileUrl(row.imageUrl)}
                       className="w-12 h-12 object-cover rounded"
                     />
                   ) : (

@@ -10,6 +10,17 @@ import {
   sanitizeInlineHtml,
   sanitizeUrl,
 } from "@/utils/functions/sanitizeBlocks";
+import { getFileUrl, isFirebaseKey } from "@/utils/functions/fileUrl";
+
+/**
+ * URL de un archivo de un bloque. Con una key de Firebase Storage se arma
+ * desde la key (no se depende de la URL guardada); si no, se usa la URL
+ * guardada como siempre (archivos anteriores de UploadThing).
+ */
+const blockFileUrl = (file?: { url?: string; key?: string }) =>
+  isFirebaseKey(file?.key)
+    ? getFileUrl(file?.key, { video: true })
+    : (file?.url ?? "");
 
 // Todo HTML de un bloque pasa por acá antes de insertarse en la página.
 const safeHtml = (html: unknown) => ({ __html: sanitizeInlineHtml(html) });
@@ -113,14 +124,14 @@ const BlockRenderer = ({ data }: { data: OutputData }) => {
           }
           case "image": {
             const d = block.data as {
-              file: { url: string };
+              file: { url: string; key?: string };
               caption?: string;
               stretched?: boolean;
             };
             return (
               <figure key={index} className="my-8">
                 <Image
-                  src={d.file?.url}
+                  src={blockFileUrl(d.file)}
                   alt={d.caption || "Imagen"}
                   className={`w-full ${d.stretched ? "max-w-full" : "max-w-3xl mx-auto"
                     }`}
@@ -156,20 +167,26 @@ const BlockRenderer = ({ data }: { data: OutputData }) => {
             );
           }
           case "audio": {
-            const d = block.data as { file?: { url: string }; title?: string };
+            const d = block.data as {
+              file?: { url: string; key?: string };
+              title?: string;
+            };
             if (!d.file?.url) return null;
             return (
               <div key={index} className="my-6">
-                <AudioPlayer src={d.file.url} title={d.title || "Audio"} />
+                <AudioPlayer src={blockFileUrl(d.file)} title={d.title || "Audio"} />
               </div>
             );
           }
           case "video": {
-            const d = block.data as { file?: { url: string }; title?: string };
+            const d = block.data as {
+              file?: { url: string; key?: string };
+              title?: string;
+            };
             if (!d.file?.url) return null;
             return (
               <div key={index} className="my-6">
-                <VideoPlayer src={d.file.url} />
+                <VideoPlayer src={blockFileUrl(d.file)} />
               </div>
             );
           }
@@ -216,7 +233,7 @@ const BlockRenderer = ({ data }: { data: OutputData }) => {
                 {images.map((img, i) => (
                   <Image
                     key={i}
-                    src={img.url}
+                    src={blockFileUrl(img)}
                     alt={`Foto ${i + 1}`}
                     radius="sm"
                     classNames={{

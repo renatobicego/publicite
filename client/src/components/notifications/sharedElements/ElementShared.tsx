@@ -1,6 +1,5 @@
 import {
   CREATE_MAGAZINE,
-  FILE_URL,
   GROUPS,
   MAGAZINES,
   POSTS,
@@ -17,6 +16,7 @@ import {
 import { ElementSharedNotification, ShareTypesEnum } from "@/types/userTypes";
 import { FaShareAlt } from "react-icons/fa";
 import { useNotificationsIsOpen } from "@/components/Header/Notifications/notificationsOptionsProvider";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const ElementShared = ({
   notification,
@@ -95,7 +95,7 @@ const ElementShared = ({
         {imageUrl ? (
           <Image
             radius="sm"
-            src={FILE_URL + imageUrl}
+            src={getFileUrl(imageUrl)}
             alt={"foto de portada de" + description}
             removeWrapper
             className="object-cover w-full h-full"

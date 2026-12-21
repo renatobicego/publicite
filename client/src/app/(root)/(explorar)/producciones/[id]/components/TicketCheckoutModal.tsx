@@ -17,8 +17,8 @@ import {
   getProductionTicketCheckout,
   purchaseProductionTicket,
 } from "@/app/server/productionActions";
-import { useUploadThing } from "@/utils/uploadThing";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
 import { isProductionActionError } from "@/utils/functions/productionErrorHandler";
 import {
   ProductionTicketCheckout,
@@ -138,9 +138,9 @@ const TicketCheckoutModal = ({
     null,
   );
   const [busy, setBusy] = useState(false);
-  const { startUpload } = useUploadThing("uploadSingleFile", {
+  const { startUpload } = useFileUpload("receipts", {
     onUploadError: (e) => {
-      toastifyError(`Error al subir el comprobante: ${e.name}`);
+      toastifyError(`Error al subir el comprobante: ${e.message}`);
     },
   });
 

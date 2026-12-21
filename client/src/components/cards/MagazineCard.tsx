@@ -1,7 +1,8 @@
 import { Magazine } from "@/types/magazineTypes";
-import { FILE_URL, MAGAZINES } from "@/utils/data/urls";
+import { MAGAZINES } from "@/utils/data/urls";
 import { getFirstThreePostsImages } from "@/utils/functions/utils";
 import { Card, CardBody, CardFooter, Image, Link } from "@nextui-org/react";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const MagazineCard = ({ magazineData }: { magazineData: Magazine }) => {
   const imagesUrls = getFirstThreePostsImages(magazineData);
@@ -21,7 +22,7 @@ const MagazineCard = ({ magazineData }: { magazineData: Magazine }) => {
               img: "w-full object-cover h-36 lg:h-52",
               wrapper: "w-2/3",
             }}
-            src={FILE_URL + imagesUrls[0]}
+            src={getFileUrl(imagesUrls[0])}
           />
         ) : (
           <div className="bg-gray-200 w-2/3 h-36 lg:h-52 rounded-md"></div>
@@ -35,7 +36,7 @@ const MagazineCard = ({ magazineData }: { magazineData: Magazine }) => {
               classNames={{
                 wrapper: "!max-w-full max-h-[50%]",
               }}
-              src={FILE_URL + imagesUrls[1]}
+              src={getFileUrl(imagesUrls[1])}
             />
           ) : (
             <div className="bg-gray-200 w-full h-[4.4rem] lg:h-[6.4rem] rounded-md"></div>
@@ -48,7 +49,7 @@ const MagazineCard = ({ magazineData }: { magazineData: Magazine }) => {
               classNames={{
                 wrapper: "!max-w-full max-h-[50%]",
               }}
-              src={FILE_URL + imagesUrls[2]}
+              src={getFileUrl(imagesUrls[2])}
             />
           ) : (
             <div className="bg-gray-200 w-full h-[4.4rem] lg:h-[6.4rem] rounded-md"></div>

@@ -1,13 +1,18 @@
 import { useState } from "react";
-import { useUploadThing } from "../uploadThing";
+import { useFileUpload } from "./useFileUpload";
 import { toastifyError } from "../functions/toastify";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
+import { UploadPurpose } from "../data/uploadRules";
 import imageCompression from "browser-image-compression";
-const useUploadImage = () => {
+/**
+ * Sube una imagen comprimida (foto de grupo o de credencial). `purpose` decide
+ * los topes y la carpeta del almacenamiento.
+ */
+const useUploadImage = (purpose: UploadPurpose = "groups") => {
   const [progress, setProgress] = useState(0);
-  const { startUpload } = useUploadThing("fileUploader", {
+  const { startUpload } = useFileUpload(purpose, {
     onUploadError: (e) => {
-      toastifyError(`Error al subir el archivo/imagen: ${e.name}`);
+      toastifyError(`Error al subir el archivo/imagen: ${e.message}`);
     },
     onClientUploadComplete: () => {
       setProgress(0);

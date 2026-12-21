@@ -1,10 +1,11 @@
 import { GetGroups } from "@/types/groupTypes";
 import { Avatar, Card, CardBody, Link } from "@nextui-org/react";
-import { FILE_URL, GROUPS } from "@/utils/data/urls";
+import { GROUPS } from "@/utils/data/urls";
 import SendRequest from "../buttons/SendRequest/SendRequest";
 import SecondaryButton from "../buttons/SecondaryButton";
 import AcceptGroupInvitation from "../buttons/SendRequest/AcceptGroupInvitation";
 import { useState } from "react";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const GroupCard = ({
   group,
@@ -51,7 +52,7 @@ const GroupCard = ({
           href={`${GROUPS}/${groupData._id}`}
           src={
             groupData.profilePhotoUrl
-              ? FILE_URL + groupData.profilePhotoUrl
+              ? getFileUrl(groupData.profilePhotoUrl)
               : "/groupLogo.png"
           }
           classNames={{

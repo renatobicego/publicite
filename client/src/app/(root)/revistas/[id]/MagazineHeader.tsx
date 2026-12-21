@@ -1,9 +1,10 @@
 import { GroupMagazine, Magazine, UserMagazine } from "@/types/magazineTypes";
 import { Group } from "@/types/groupTypes";
 import { GetUser } from "@/types/userTypes";
-import { FILE_URL, PROFILE } from "@/utils/data/urls";
+import { PROFILE } from "@/utils/data/urls";
 import { Avatar, AvatarGroup, Link } from "@nextui-org/react";
 import MagazineOptionsDropdown from "./Options/MagazineOptionsDropdown";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 interface MagazineProps {
   magazine: Magazine;
   ownerAsUser: GetUser;
@@ -51,7 +52,7 @@ const MagazineHeader = ({
               isOwnerTypeUser
                 ? ownerAsUser.profilePhotoUrl
                 : ownerAsUser.profilePhotoUrl
-                ? FILE_URL + ownerAsUser.profilePhotoUrl
+                ? getFileUrl(ownerAsUser.profilePhotoUrl)
                 : "/groupLogo.png"
             }
             as={Link}
@@ -83,7 +84,7 @@ const MagazineHeader = ({
               isOwnerTypeUser
                 ? ownerAsUser.profilePhotoUrl
                 : ownerAsUser.profilePhotoUrl
-                ? FILE_URL + ownerAsUser.profilePhotoUrl
+                ? getFileUrl(ownerAsUser.profilePhotoUrl)
                 : "/groupLogo.png"
             }
             size="lg"

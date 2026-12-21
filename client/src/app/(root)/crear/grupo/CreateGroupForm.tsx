@@ -32,7 +32,7 @@ const CreateGroupForm = () => {
   };
   const router = useRouter();
   const [photoFile, setPhotoFile] = useState<File>();
-  const { submitFiles, progress, deleteFile } = useUploadImage();
+  const { submitFiles, progress, deleteFile } = useUploadImage("groups");
   const { socket } = useSocket();
   const handleSubmit = async (
     values: PostGroup,

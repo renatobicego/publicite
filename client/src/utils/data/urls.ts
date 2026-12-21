@@ -27,7 +27,6 @@ const EDIT_POST = "/editar/anuncio";
 const EDIT_PETITION = "/editar/necesidad";
 const EDIT_MAGAZINE = "/editar/revista";
 const EDIT_GROUP = "/editar/grupo";
-const FILE_URL = process.env.NEXT_PUBLIC_UPLOADTHING_URL as string;
 const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL;
 const CUBITO = "/cubito";
 // Juego Cubito Run (carpeta estática public/cubito-run/). /cubito-run pasa por
@@ -83,7 +82,6 @@ export {
   GOODS,
   EDIT_MAGAZINE,
   EDIT_GROUP,
-  FILE_URL,
   socketUrl,
   SERVICES,
   NEEDS,

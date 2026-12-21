@@ -33,7 +33,7 @@ import {
   updateEndDtaeMutation,
 } from "@/graphql/postQueries";
 import { auth } from "@clerk/nextjs/server";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
 import { Coordinates } from "@/app/(root)/providers/LocationProvider";
 import { ApolloError } from "@apollo/client";
 import { handleApolloError } from "@/utils/functions/errorHandler";

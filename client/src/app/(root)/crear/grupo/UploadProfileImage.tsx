@@ -5,7 +5,8 @@ import { Button, Image } from "@nextui-org/react";
 import { IoClose } from "react-icons/io5";
 import { Group } from "@/types/groupTypes";;
 import { FormikErrors } from "formik";
-import { FILE_URL } from "@/utils/data/urls";
+import { getFileUrl } from "@/utils/functions/fileUrl";
+
 
 const UploadProfileImage = ({
   setPhotoFile,
@@ -54,7 +55,7 @@ const UploadProfileImage = ({
       {photoFile || prevImage ? (
         <div className="relative ">
           <Image
-            src={prevImage ? FILE_URL + prevImage : photoFile && URL.createObjectURL(photoFile)}
+            src={prevImage ? getFileUrl(prevImage) : photoFile && URL.createObjectURL(photoFile)}
             alt={photoFile?.name || "Imagen de perfil"}
             className="object-cover size-64 md:size-72 lg:size-96 rounded-full"
           />

@@ -2,15 +2,16 @@
 import { Image } from "@nextui-org/react";
 import { QRCodeSVG } from "qrcode.react";
 import ImagePreview from "./ImagePreview";
-import { FILE_URL, PROFILE } from "@/utils/data/urls";
+import { PROFILE } from "@/utils/data/urls";
 import { resolveCredentialColor } from "@/utils/data/credentialColors";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 export interface CredentialCardProps {
   userId: string;
   displayName: string;
   /** Foto de perfil: se usa en la credencial si no tiene foto propia. */
   profilePhotoUrl?: string | null;
-  /** Foto propia de la credencial (key de UploadThing). Sin ella, la de perfil. */
+  /** Foto propia de la credencial (key del archivo: Firebase Storage o UploadThing). Sin ella, la de perfil. */
   credentialPhotoUrl?: string | null;
   /** Color decorativo del recuadro (#rrggbb). */
   credentialColor?: string | null;
@@ -41,7 +42,7 @@ const CredentialCard = ({
 }: CredentialCardProps) => {
   const color = resolveCredentialColor(credentialColor);
   const credentialPhoto = credentialPhotoUrl
-    ? `${FILE_URL}${credentialPhotoUrl}`
+    ? getFileUrl(credentialPhotoUrl)
     : profilePhotoUrl || undefined;
   const profileUrl =
     typeof window !== "undefined"

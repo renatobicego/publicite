@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { Button, Image } from "@nextui-org/react";
 import { FaPlus, FaTrash, FaPenToSquare } from "react-icons/fa6";
-import { useUploadThing } from "@/utils/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
 import { toastifyError } from "@/utils/functions/toastify";
 import imageCompression from "browser-image-compression";
 import { ReferenceImage } from "@/types/workspaceTypes";
@@ -21,7 +21,7 @@ interface ReferencesPanelProps {
 export default function ReferencesPanel({ references, onAdd, onRemove, onUpdateUrl, activeModule, onImageUploadedForMatch }: ReferencesPanelProps) {
     const [editingImage, setEditingImage] = useState<ReferenceImage | null>(null);
 
-    const { startUpload, isUploading } = useUploadThing("fileUploader", {
+    const { startUpload, isUploading } = useFileUpload("workspace", {
         onUploadError: (e) => {
             toastifyError(`Error al subir imagen: ${e.message}`);
         },

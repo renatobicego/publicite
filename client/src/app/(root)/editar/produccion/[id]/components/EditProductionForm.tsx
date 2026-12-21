@@ -5,11 +5,11 @@ import { Button, Image, Input, Link, Spinner, Textarea } from "@nextui-org/react
 import { FaImage } from "react-icons/fa";
 import imageCompression from "browser-image-compression";
 import PrimaryButton from "@/components/buttons/PrimaryButton";
-import { useUploadThing } from "@/utils/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
 import { toastifyError, toastifySuccess } from "@/utils/functions/toastify";
 import { updateProduction } from "@/app/server/productionActions";
 import { isProductionActionError } from "@/utils/functions/productionErrorHandler";
-import { PRODUCTIONS, FILE_URL, EDIT_PRODUCTION } from "@/utils/data/urls";
+import { PRODUCTIONS, EDIT_PRODUCTION } from "@/utils/data/urls";
 import {
   ProductionBehaviourType,
   ProductionOwnerType,
@@ -24,6 +24,7 @@ import {
   toDateInput,
   validateSchedule,
 } from "@/app/(root)/(explorar)/producciones/productionSchedule";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 /** Edición del header del blog (portada, título, descripción, bienvenida). */
 const EditProductionForm = ({
@@ -50,8 +51,8 @@ const EditProductionForm = ({
   const [uploadingCover, setUploadingCover] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
-  const { startUpload } = useUploadThing("fileUploader", {
-    onUploadError: (e) => toastifyError(`Error al subir la portada: ${e.name}`),
+  const { startUpload } = useFileUpload("productionHeaders", {
+    onUploadError: (e) => toastifyError(`Error al subir la portada: ${e.message}`),
   });
 
   const handleCoverPicked = async (
@@ -128,7 +129,7 @@ const EditProductionForm = ({
             <Image
               removeWrapper
               alt="Portada del blog"
-              src={`${FILE_URL}${headerPhotoKey}`}
+              src={getFileUrl(headerPhotoKey)}
               className="w-full h-full object-cover"
             />
           ) : (

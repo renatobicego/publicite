@@ -5,7 +5,7 @@ import { Button, Image, Input, Textarea, Link, Spinner } from "@nextui-org/react
 import { FaImage } from "react-icons/fa";
 import imageCompression from "browser-image-compression";
 import PrimaryButton from "@/components/buttons/PrimaryButton";
-import { useUploadThing } from "@/utils/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
 import { toastifyError, toastifySuccess } from "@/utils/functions/toastify";
 import {
   createProduction,
@@ -15,7 +15,6 @@ import { isProductionActionError } from "@/utils/functions/productionErrorHandle
 import {
   EDIT_PRODUCTION,
   PRODUCTIONS,
-  FILE_URL,
 } from "@/utils/data/urls";
 import {
   ProductionBehaviourType,
@@ -42,6 +41,7 @@ import {
   toGeoLocationInput,
   toLocationForm,
 } from "@/app/(root)/(explorar)/producciones/productionBehaviour";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 /**
  * Alta de un blog de Mis Producciones (personal o de grupo).
@@ -78,8 +78,8 @@ const CreateProductionForm = ({ groupId }: { groupId?: string }) => {
   const [uploadingCover, setUploadingCover] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
-  const { startUpload } = useUploadThing("fileUploader", {
-    onUploadError: (e) => toastifyError(`Error al subir la portada: ${e.name}`),
+  const { startUpload } = useFileUpload("productionHeaders", {
+    onUploadError: (e) => toastifyError(`Error al subir la portada: ${e.message}`),
   });
 
   const handleCoverPicked = async (
@@ -275,7 +275,7 @@ const CreateProductionForm = ({ groupId }: { groupId?: string }) => {
             <Image
               removeWrapper
               alt="Portada del blog"
-              src={`${FILE_URL}${headerPhotoKey}`}
+              src={getFileUrl(headerPhotoKey)}
               className="w-full h-full object-cover"
             />
           ) : (

@@ -135,7 +135,8 @@ const ProductionItemActions = ({ item, onChanged, onMove }: Props) => {
     setBusy(true);
     try {
       // La grilla no trae el contenido del artículo: se pide ahora, antes de
-      // borrarlo, para saber qué archivos embebidos hay que limpiar.
+      // borrarlo, para saber qué archivos embebidos de UploadThing hay que
+      // limpiar.
       const itemToClean = isFolder ? item : await loadItemForCleanup(item);
       const res = isFolder
         ? await deleteFolder(item._id)
@@ -146,8 +147,9 @@ const ProductionItemActions = ({ item, onChanged, onMove }: Props) => {
         toastifyError(res.error);
         return;
       }
-      // Limpieza de archivos en UploadThing (archivo/artículo). Las carpetas
-      // se limpian en el backend por el borrado en cascada.
+      // Los archivos de Firebase Storage los borra el server con el ítem (y
+      // con todo el contenido de una carpeta). Acá sólo se limpian los
+      // anteriores, de UploadThing, de un archivo o artículo.
       if (!isFolder) {
         await cleanupItemFiles(itemToClean);
       }

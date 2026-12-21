@@ -21,10 +21,10 @@ import {
 } from "react-icons/fa";
 import imageCompression from "browser-image-compression";
 import PrimaryButton from "@/components/buttons/PrimaryButton";
-import { useUploadThing } from "@/utils/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
 import { toastifyError, toastifySuccess } from "@/utils/functions/toastify";
 import { updateProduction } from "@/app/server/productionActions";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
 import { isProductionActionError } from "@/utils/functions/productionErrorHandler";
 import {
   ProductionShelfCategory,
@@ -89,13 +89,13 @@ const ShelfEditorModal = ({
   const [saving, setSaving] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [uploadingId, setUploadingId] = useState<number | null>(null);
-  // Imágenes subidas en esta edición: si se cancela, se borran de UploadThing.
+  // Imágenes subidas en esta edición: si se cancela, se borran del almacenamiento.
   const uploadedKeys = useRef<Set<string>>(new Set());
   const pickingFor = useRef<number | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
-  const { startUpload } = useUploadThing("fileUploader", {
-    onUploadError: (e) => toastifyError(`Error al subir la imagen: ${e.name}`),
+  const { startUpload } = useFileUpload("productionHeaders", {
+    onUploadError: (e) => toastifyError(`Error al subir la imagen: ${e.message}`),
   });
 
   useEffect(() => {

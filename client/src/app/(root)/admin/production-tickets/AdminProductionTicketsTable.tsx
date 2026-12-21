@@ -31,7 +31,7 @@ import {
   ProductionTicketPurchase,
   ProductionTicketPurchaseStatus,
 } from "@/types/productionTypes";
-import { useUploadThing } from "@/utils/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
 import { resolveProductionFileUrl } from "@/app/(root)/(explorar)/producciones/productionMedia";
 import {
   commissionStatusColor,
@@ -77,7 +77,7 @@ const AdminProductionTicketsTable = () => {
   const [isUploadingFactura, setIsUploadingFactura] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
 
-  const { startUpload } = useUploadThing("uploadSingleFile", {
+  const { startUpload } = useFileUpload("invoices", {
     onUploadError: (e) =>
       toastifyError(`Error al subir la factura: ${e.message}`),
   });
@@ -149,7 +149,7 @@ const AdminProductionTicketsTable = () => {
     setIsUploadingFactura(true);
     try {
       const uploaded = await startUpload([facturaFile]);
-      const url = uploaded?.[0]?.ufsUrl ?? uploaded?.[0]?.url;
+      const url = uploaded?.[0]?.url;
       if (!url) {
         toastifyError("No se pudo subir la factura. Intentá de nuevo.");
         return;

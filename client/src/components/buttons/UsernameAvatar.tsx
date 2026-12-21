@@ -1,4 +1,4 @@
-import { FILE_URL, PROFILE } from "@/utils/data/urls";
+import { PROFILE } from "@/utils/data/urls";
 import { Avatar, Link } from "@nextui-org/react";
 
 const UsernameAvatar = ({

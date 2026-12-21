@@ -1,7 +1,8 @@
 import { PostAttachedFile } from "@/types/postTypes";
-import { FILE_URL } from "@/utils/data/urls";
+
 import { Chip, Link } from "@nextui-org/react";
 import { FaFile } from "react-icons/fa6";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const AttachedFiles = ({
   attachedFiles,
@@ -19,7 +20,7 @@ const AttachedFiles = ({
           as={Link}
           target={"_blank"}
           startContent={<FaFile />}
-          href={FILE_URL + file.url}
+          href={getFileUrl(file.url)}
         >
           {file.label}
         </Chip>

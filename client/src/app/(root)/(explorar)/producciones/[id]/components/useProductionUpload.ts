@@ -1,13 +1,13 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
-import { useUploadThing } from "@/utils/uploadThing";
+import { useFileUpload } from "@/utils/hooks/useFileUpload";
 import { toastifyError, toastifySuccess } from "@/utils/functions/toastify";
 import {
   getProductionLimits,
   uploadFile,
 } from "@/app/server/productionActions";
 import { formatBytes } from "@/utils/functions/formatBytes";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
 import { isProductionActionError } from "@/utils/functions/productionErrorHandler";
 import { ProductionFileType } from "@/types/productionTypes";
 import { INVALID_IMAGE_FORMAT_MESSAGE } from "@/utils/functions/imageFormats";
@@ -36,15 +36,11 @@ const useProductionUpload = (productionId: string, isCreator = false) => {
 
   // `startUpload` no lanza: avisa por `onUploadError` y resuelve `undefined`.
   const uploadError = useRef<string | null>(null);
-  const { startUpload } = useUploadThing("productionFileUploader", {
-    uploadProgressGranularity: "fine",
+  const { startUpload } = useFileUpload("productions", {
     onUploadProgress: (percent) =>
       setUploadProgress((progress) => progress && { ...progress, percent }),
     onUploadError: (e) => {
-      uploadError.current =
-        e.code === "TOO_LARGE" || e.message.includes("FileSizeMismatch")
-          ? "El archivo supera el tamaño máximo permitido"
-          : "No se pudo subir el archivo";
+      uploadError.current = e.message;
     },
   });
 
@@ -61,7 +57,8 @@ const useProductionUpload = (productionId: string, isCreator = false) => {
     }
 
     uploadError.current = null;
-    const rawKey = (await startUpload([file]))?.[0]?.key;
+    const uploaded = (await startUpload([file]))?.[0];
+    const rawKey = uploaded?.key;
     if (!rawKey) return uploadError.current ?? "No se pudo subir el archivo";
 
     // Convención de Anuncios: al key de un video se le agrega "video".
@@ -72,13 +69,14 @@ const useProductionUpload = (productionId: string, isCreator = false) => {
       parentId,
       fileType,
       key,
-      // Tamaño real del archivo para el cupo de almacenamiento por usuario.
-      sizeBytes: file.size,
+      // Tamaño real del archivo para el cupo de almacenamiento por usuario
+      // (el server igual vuelve a leerlo del almacenamiento).
+      sizeBytes: uploaded?.size ?? file.size,
       name: file.name,
     });
     if (isProductionActionError(res)) {
-      // El backend rechazó (p. ej. sin espacio). El archivo ya se subió a
-      // UploadThing, así que lo borramos para no dejar un huérfano que igual
+      // El backend rechazó (p. ej. sin espacio). El archivo ya se subió al
+      // almacenamiento, así que lo borramos para no dejar un huérfano que igual
       // ocuparía storage real. Se borra con el key REAL (sin el sufijo "video").
       deleteFilesService([rawKey]);
       return res.error;

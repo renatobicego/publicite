@@ -19,7 +19,7 @@ interface MediaBlockToolConfig {
 
 /**
  * Base compartida por los tools de bloque "audio" y "video" de Editor.js.
- * Ambos comparten el mismo flujo: input de archivo -> subida a UploadThing
+ * Ambos comparten el mismo flujo: input de archivo -> subida a Firebase Storage
  * (vía el `uploader` inyectado por config) -> guardar `{ file, title }`.
  * Las subclases sólo definen el ícono, el texto y el tag de preview
  * (`<audio>`/`<video>`).

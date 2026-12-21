@@ -2,12 +2,17 @@ import {
   ProductionItemKind,
   ProductionItemResponse,
 } from "@/types/productionTypes";
-import { deleteFilesService } from "@/app/server/uploadThing";
+import { deleteFilesService } from "@/app/server/fileStorageActions";
 import { getProductionItemById } from "@/app/server/productionActions";
 import { isProductionActionError } from "@/utils/functions/productionErrorHandler";
+import { isFirebaseKey } from "@/utils/functions/fileUrl";
 
 /**
  * Devuelve las `key` de UploadThing asociadas a un ítem, listas para borrar.
+ *
+ * Las de Firebase Storage (`fb/...`) no: ésas las borra el server al borrar el
+ * ítem, la carpeta o el blog (también las que subió otra persona del staff).
+ * Este archivo queda sólo para los archivos anteriores, de UploadThing.
  *
  * - Archivo: su `key` (a los videos se les quita el sufijo "video", misma
  *   convención que Anuncios).
@@ -21,9 +26,11 @@ export const collectItemFileKeys = (item: ProductionItemResponse): string[] => {
   // A los videos se les quita el sufijo "video" (convención de Anuncios).
   const realKey = (key: string) =>
     key.endsWith("video") ? key.slice(0, -"video".length) : key;
+  const onlyUploadThing = (keys: string[]) =>
+    keys.filter((key) => !isFirebaseKey(key));
 
   if (item.kind === ProductionItemKind.file && item.key) {
-    return [realKey(item.key)];
+    return onlyUploadThing([realKey(item.key)]);
   }
 
   if (item.kind === ProductionItemKind.article && item.blocks?.length) {
@@ -42,7 +49,7 @@ export const collectItemFileKeys = (item: ProductionItemResponse): string[] => {
         // Bloque con `data` inválido: se ignora.
       }
     }
-    return keys;
+    return onlyUploadThing(keys);
   }
 
   return [];
@@ -57,13 +64,15 @@ export const collectItemFileKeys = (item: ProductionItemResponse): string[] => {
 export const loadItemForCleanup = async (
   item: ProductionItemResponse
 ): Promise<ProductionItemResponse> => {
+  // Un archivo no necesita nada más; un artículo, sus bloques.
   if (item.kind !== ProductionItemKind.article || item.blocks) return item;
   const full = await getProductionItemById(item._id);
   return isProductionActionError(full) ? item : full;
 };
 
 /**
- * Borra de UploadThing los archivos asociados a un ítem (archivo o artículo).
+ * Borra de UploadThing los archivos anteriores asociados a un ítem (archivo o
+ * artículo). Los de Firebase Storage ya los borró el server.
  * Se llama DESPUÉS de un borrado exitoso en la base, con el ítem que devolvió
  * `loadItemForCleanup` antes de borrar. No corta el flujo si la
  * limpieza falla: el borrado del ítem ya se hizo y los archivos quedarían

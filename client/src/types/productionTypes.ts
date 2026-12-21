@@ -686,7 +686,7 @@ export interface ProductionTicketPurchase {
   filesCount: number;
   acceptedNoRefund: boolean;
   transferReference?: string | null;
-  /** Key de UploadThing del comprobante de la transferencia al blog. */
+  /** Key del archivo del comprobante de la transferencia al blog. */
   transferReceiptKey?: string | null;
   /** Comprobante de la comisión (sólo comprador y admin). */
   commissionReceiptKey?: string | null;

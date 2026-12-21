@@ -28,19 +28,19 @@ export type PhotoGridUploader = (
 interface PhotoGridToolConfig {
   uploader: PhotoGridUploader;
   onUploadError?: (message: string) => void;
-  /** Se llama cuando se saca una imagen del grid (para limpiar UploadThing). */
+  /** Se llama cuando se saca una imagen del grid (para limpiar el almacenamiento). */
   onRemoveImage?: (image: PhotoGridImage) => void;
 }
 
 /**
  * Bloque de "grilla de fotos" para Editor.js.
  *
- * Permite subir varias imágenes a UploadThing (vía el `uploader` inyectado por
+ * Permite subir varias imágenes (Firebase Storage) (vía el `uploader` inyectado por
  * config) y elegir entre 2 y 3 columnas mediante los "block tunes" (el menú de
  * ajustes del bloque). El render final fuera del editor lo hace `BlockRenderer`.
  *
  * Persiste `{ images: [{ url, key }], columns }`; el `key` es lo que se usa
- * para resolver la URL de UploadThing y para limpiar archivos borrados.
+ * para resolver la URL del archivo y para limpiar archivos borrados.
  */
 export class PhotoGridBlockTool implements BlockTool {
   private api: API;

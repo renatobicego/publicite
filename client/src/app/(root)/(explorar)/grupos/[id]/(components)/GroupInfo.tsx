@@ -2,11 +2,12 @@ import { Image, Link } from "@nextui-org/react";
 import { FaUser } from "react-icons/fa6";
 import OptionsDropdown from "./OptionsDropdown";
 import SecondaryButton from "@/components/buttons/SecondaryButton";
-import { EDIT_GROUP, FILE_URL } from "@/utils/data/urls";
+import { EDIT_GROUP } from "@/utils/data/urls";
 import { GetGroups } from "@/types/groupTypes";
 import { User } from "@/types/userTypes";
 import GroupNote from "@/components/GroupNote/GroupNote";
 import GroupActionButton from "./GroupActionButton";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const GroupInfo = async ({
   group,
@@ -27,7 +28,7 @@ const GroupInfo = async ({
       className="flex gap-4 md:gap-6 xl:gap-8 w-full max-md:flex-col md:max-lg:flex-wrap"
     >
       <Image
-        src={profilePhotoUrl ? FILE_URL + profilePhotoUrl : "/groupLogo.png"}
+        src={profilePhotoUrl ? getFileUrl(profilePhotoUrl) : "/groupLogo.png"}
         alt={`foto de perfil de ${name}`}
         radius="full"
         classNames={{

@@ -32,6 +32,7 @@ import { TbWorldPin } from "react-icons/tb";
 import CredentialCard from "@/components/Credential/CredentialCard";
 import ImagePreview from "@/components/Credential/ImagePreview";
 import CredentialPhotoPrompt from "../CredentialPhotoPrompt";
+import { getFileUrl } from "@/utils/functions/fileUrl";
 
 const UserInfo = ({
   user,
@@ -423,7 +424,7 @@ const SocialMediaLinks = ({
           ))}
 
       {curriculum?.ref && canSeeField(curriculum.visibility, isMyProfile, isMyContact) && (
-        <Link href={`https://utfs.io/f/${curriculum.ref}`} target="_blank">
+        <Link href={getFileUrl(curriculum.ref)} target="_blank">
           <PrimaryButton className="mt-1">Descargar CV</PrimaryButton>
         </Link>
       )}

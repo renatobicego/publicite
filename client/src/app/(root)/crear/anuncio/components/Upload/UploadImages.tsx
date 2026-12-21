@@ -10,7 +10,8 @@ import {
 import Dropzone from "./Dropzone";
 import FilePreview from "./FilePreview";
 import { toastifyError } from "@/utils/functions/toastify";
-import { FILE_URL } from "@/utils/data/urls";
+import { getFileUrl } from "@/utils/functions/fileUrl";
+
 
 interface UploadImagesProps {
   allowVideos?: boolean;
@@ -111,7 +112,7 @@ const UploadImages = ({
             className="relative w-24 h-24 rounded-md overflow-hidden border border-primary shrink-0"
           >
             <img
-              src={FILE_URL + imageKey}
+              src={getFileUrl(imageKey)}
               alt={`Imagen de valuación ${index + 1}`}
               className="w-full h-full object-cover"
             />
