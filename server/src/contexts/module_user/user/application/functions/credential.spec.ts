@@ -24,6 +24,38 @@ describe('normalizeCredential', () => {
     ).toThrow(BadRequestException);
   });
 
+  it('acepta una key de Firebase de la credencial del mismo usuario', () => {
+    const userId = 'a'.repeat(24);
+    const key = `fb/credentials/${userId}/${'b'.repeat(32)}.jpg`;
+    expect(
+      normalizeCredential({ credentialPhotoUrl: key }, userId).credentialPhotoUrl,
+    ).toBe(key);
+  });
+
+  it('rechaza una key de Firebase de otro usuario o de otro uso', () => {
+    const userId = 'a'.repeat(24);
+    const other = 'c'.repeat(24);
+    const id = 'b'.repeat(32);
+    expect(() =>
+      normalizeCredential(
+        { credentialPhotoUrl: `fb/credentials/${other}/${id}.jpg` },
+        userId,
+      ),
+    ).toThrow(BadRequestException);
+    expect(() =>
+      normalizeCredential(
+        { credentialPhotoUrl: `fb/posts/${userId}/${id}.jpg` },
+        userId,
+      ),
+    ).toThrow(BadRequestException);
+    // Sin usuario no se puede validar la dueña: se rechaza.
+    expect(() =>
+      normalizeCredential({
+        credentialPhotoUrl: `fb/credentials/${userId}/${id}.jpg`,
+      }),
+    ).toThrow(BadRequestException);
+  });
+
   it('rechaza un color que no es #rrggbb', () => {
     expect(() =>
       normalizeCredential({ credentialColor: 'red; background:url(x)' }),

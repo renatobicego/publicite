@@ -250,7 +250,7 @@ export class User_Full_Grapql_Model {
   @Field(() => String, { nullable: true })
   credentialId?: string;
 
-  /** Foto de la credencial (key de UploadThing). Si no hay, se usa la de perfil. */
+  /** Foto de la credencial (key del archivo: Firebase Storage o UploadThing). Si no hay, se usa la de perfil. */
   @Field(() => String, { nullable: true })
   credentialPhotoUrl?: string;
 

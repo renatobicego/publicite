@@ -91,6 +91,16 @@ describe('Peso real de un archivo subido (HEAD al CDN)', () => {
     expect((fetchMock.mock.calls[0] as any[])[0]).toBe('https://cdn.test/f/abc');
   });
 
+  it('una key de Firebase Storage no se consulta al CDN', async () => {
+    process.env.UPLOADTHING_FILE_URL = 'https://cdn.test/f/';
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock as any;
+    await expect(
+      fetchUploadedFileSize(`fb/productions/${'a'.repeat(24)}/${'b'.repeat(32)}.mp4video`),
+    ).resolves.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('si el CDN falla devuelve null (se usa el tamaño del cliente)', async () => {
     process.env.UPLOADTHING_FILE_URL = 'https://cdn.test/f/';
     global.fetch = jest.fn(async () => {

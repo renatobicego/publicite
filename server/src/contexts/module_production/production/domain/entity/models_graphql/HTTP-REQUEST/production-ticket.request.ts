@@ -116,7 +116,7 @@ export class ProductionTicketPurchaseRequest {
   @Field(() => String, {
     nullable: true,
     description:
-      'Key de UploadThing del comprobante de la transferencia al blog',
+      'Key del archivo (Firebase Storage; las anteriores, UploadThing) del comprobante de la transferencia al blog',
   })
   @IsOptional()
   @IsString()
@@ -126,7 +126,7 @@ export class ProductionTicketPurchaseRequest {
   @Field(() => String, {
     nullable: true,
     description:
-      'Key de UploadThing del comprobante de la comisión transferida a Soonpublicité',
+      'Key del archivo (Firebase Storage; las anteriores, UploadThing) del comprobante de la comisión transferida a Soonpublicité',
   })
   @IsOptional()
   @IsString()

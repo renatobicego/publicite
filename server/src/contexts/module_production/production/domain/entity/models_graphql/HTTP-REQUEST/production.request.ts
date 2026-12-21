@@ -105,7 +105,7 @@ export class ProductionShelfLinkInput {
   @MaxLength(1000)
   link?: string;
 
-  @Field(() => String, { nullable: true, description: 'Key de UploadThing' })
+  @Field(() => String, { nullable: true, description: 'Key del archivo (Firebase Storage; las anteriores, UploadThing)' })
   @IsOptional()
   @IsString()
   @MaxLength(300)
@@ -126,7 +126,7 @@ export class ProductionCreateRequest {
   @MaxLength(2000)
   description?: string;
 
-  @Field(() => String, { nullable: true, description: 'Key de UploadThing' })
+  @Field(() => String, { nullable: true, description: 'Key del archivo (Firebase Storage; las anteriores, UploadThing)' })
   @IsOptional()
   @IsString()
   @MaxLength(300)
@@ -138,7 +138,7 @@ export class ProductionCreateRequest {
   @MaxLength(2000)
   welcomeText?: string;
 
-  @Field(() => String, { nullable: true, description: 'Key de UploadThing' })
+  @Field(() => String, { nullable: true, description: 'Key del archivo (Firebase Storage; las anteriores, UploadThing)' })
   @IsOptional()
   @IsString()
   @MaxLength(300)

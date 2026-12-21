@@ -61,7 +61,7 @@ export function sanitizeUrl(url: string): string {
 
 // Campos que son direcciones y no HTML.
 const URL_FIELDS = new Set(['url', 'link', 'href', 'src']);
-// Keys de UploadThing: identificadores, no se tocan.
+// Keys de archivos (Firebase Storage `fb/...`; las anteriores, UploadThing): identificadores, no se tocan.
 const RAW_FIELDS = new Set(['key']);
 
 function sanitizeValue(value: unknown, field?: string): unknown {

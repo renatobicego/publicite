@@ -350,7 +350,7 @@ export class ProductionFolderPreviewResponse {
   @Field(() => String, {
     nullable: true,
     description:
-      'Key de UploadThing, sólo en fotos que el usuario puede ver; el resto se muestra con su ícono',
+      'Key del archivo (Firebase Storage; las anteriores, UploadThing), sólo en fotos que el usuario puede ver; el resto se muestra con su ícono',
   })
   key?: string | null;
 }
@@ -391,7 +391,7 @@ export class ProductionItemResponse {
 
   @Field(() => String, {
     nullable: true,
-    description: 'Key de UploadThing; null si el contenido está bloqueado',
+    description: 'Key del archivo (Firebase Storage; las anteriores, UploadThing); null si el contenido está bloqueado',
   })
   key?: string | null;
 

@@ -155,7 +155,7 @@ export class ProductionFolderUpdateRequest {
   coverItemId?: string | null;
 }
 
-@InputType({ description: 'Archivo ya subido a UploadThing (BLG-08..12)' })
+@InputType({ description: 'Archivo ya subido a Firebase Storage o UploadThing (BLG-08..12)' })
 export class ProductionFileRequest {
   @Field(() => ID)
   @IsMongoId()
@@ -170,7 +170,7 @@ export class ProductionFileRequest {
   @IsEnum(ProductionFileType)
   fileType: ProductionFileType;
 
-  @Field(() => String, { description: 'Key de UploadThing' })
+  @Field(() => String, { description: 'Key del archivo (Firebase Storage; las anteriores, UploadThing)' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(300)

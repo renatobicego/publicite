@@ -6,6 +6,7 @@ import {
   UserStorageUsageService,
 } from 'src/contexts/module_shared/storage/user-storage.usage.service';
 
+import { FILE_STORAGE_PROVIDERS } from 'src/contexts/module_shared/file-storage/infraestructure/module/file-storage.providers';
 import ProductionModel from '../schemas/production.schema';
 import ProductionItemModel, {
   PRODUCTION_ITEM_DISCRIMINATORS,
@@ -87,6 +88,8 @@ export const PRODUCTION_PROVIDERS: Provider[] = [
   ProductionAccessService,
   // Cupo de almacenamiento por usuario (blogs + anuncios), compartido con Anuncios.
   { provide: USER_STORAGE_USAGE_SERVICE, useClass: UserStorageUsageService },
+  // Firebase Storage: peso real de los archivos y borrado al borrar ítems/blogs.
+  ...FILE_STORAGE_PROVIDERS,
   ProductionCascadeService,
   { provide: 'ProductionRepositoryInterface', useClass: ProductionRepository },
   {

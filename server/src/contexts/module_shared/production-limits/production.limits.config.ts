@@ -28,7 +28,7 @@
  * - PRODUCTION_STORAGE_LIMIT_ENABLED: activa el límite de ALMACENAMIENTO por
  *   usuario (suma de bytes de los archivos de todos sus blogs). Default: true:
  *   los archivos no tienen tope de peso propio más allá del técnico de
- *   UploadThing (8 GB un video), así que lo que limita es el plan. El límite en bytes se configura por
+ *   Firebase Storage (8 GB un video), así que lo que limita es el plan. El límite en bytes se configura por
  *   plan en `subscriptionPlan.storageBytesLimit` (acumulativo entre suscripciones
  *   activas); el piso gratuito es `PRODUCTION_FREE_STORAGE_BYTES`.
  * - PRODUCTION_FREE_STORAGE_BYTES: piso de almacenamiento del plan gratuito, en

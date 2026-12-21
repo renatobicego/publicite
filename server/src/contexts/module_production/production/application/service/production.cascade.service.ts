@@ -14,10 +14,20 @@ import {
 import { ProductionAuditRepositoryInterface } from '../../domain/repository/production-audit.repository.interface';
 import { ProductionCommunityRepositoryInterface } from '../../domain/repository/production-community.repository.interface';
 import { ProductionReportRepositoryInterface } from '../../domain/repository/production-report.repository.interface';
+import {
+  FILE_STORAGE_SERVICE,
+  FileStorageServiceInterface,
+} from 'src/contexts/module_shared/file-storage/domain/file-storage.interface';
+import { isFirebaseKey } from 'src/contexts/module_shared/file-storage/domain/file-key';
 
 export interface DeletedItemsResult {
   deletedIds: string[];
   freedQuota: number;
+  /**
+   * Keys de Firebase Storage (`fb/`) de lo borrado. Se borran del bucket con
+   * `releaseStoredFiles` DESPUÉS de que confirma la transacción.
+   */
+  storedKeys: string[];
 }
 
 const BLOG_CLOSED_REASON = 'Se cerró el blog';
@@ -53,13 +63,45 @@ export class ProductionCascadeService {
     private readonly communityRepository: ProductionCommunityRepositoryInterface,
     @Inject('ProductionReportRepositoryInterface')
     private readonly reportRepository: ProductionReportRepositoryInterface,
+    @Inject(FILE_STORAGE_SERVICE)
+    private readonly fileStorage: FileStorageServiceInterface,
   ) {}
 
+  /**
+   * Borra del bucket los archivos de Firebase Storage de lo que se borró. Se
+   * llama con la transacción ya confirmada: si falla, se loguea y no se
+   * revierte nada (a lo sumo quedan objetos huérfanos). Las keys de UploadThing
+   * las sigue borrando el cliente.
+   */
+  async releaseStoredFiles(keys: string[]): Promise<void> {
+    const storedKeys = keys.filter((key) => isFirebaseKey(key));
+    if (storedKeys.length === 0) return;
+    try {
+      await this.fileStorage.deleteStoredFilesAsSystem(storedKeys);
+    } catch (error: any) {
+      this.logger.error(
+        `No se pudieron borrar ${storedKeys.length} archivos de Firebase Storage: ${error?.message}`,
+      );
+    }
+  }
+
+  /** Devuelve las keys `fb/` del blog borrado (ver `releaseStoredFiles`). */
   async deleteProduction(
     production: Production,
     session: ClientSession,
-  ): Promise<void> {
+  ): Promise<string[]> {
     const productionId = production.getId!;
+
+    const itemKeys = await this.itemRepository.findStoredFileKeys(
+      { productionId },
+      session,
+    );
+    const storedKeys = [
+      ...itemKeys,
+      production.getHeaderPhotoKey,
+      production.getWelcomeVideoKey,
+      ...(production.getShelf ?? []).map((entry: any) => entry?.imageKey),
+    ].filter((key): key is string => isFirebaseKey(key));
 
     const deletedItems = await this.itemRepository.deleteByProduction(
       productionId,
@@ -94,6 +136,7 @@ export class ProductionCascadeService {
       );
     }
     await this.productionRepository.deleteById(productionId, session);
+    return storedKeys;
   }
 
   /**
@@ -116,7 +159,16 @@ export class ProductionCascadeService {
     }
 
     const deletedIds = Array.from(ids);
-    if (deletedIds.length === 0) return { deletedIds, freedQuota: 0 };
+    if (deletedIds.length === 0) {
+      return { deletedIds, freedQuota: 0, storedKeys: [] };
+    }
+
+    const storedKeys = (
+      await this.itemRepository.findStoredFileKeys(
+        { productionId, itemIds: deletedIds },
+        session,
+      )
+    ).filter((key) => isFirebaseKey(key));
 
     await this.itemRepository.deleteByIds(deletedIds, session);
     await this.productionRepository.decrementFilesCount(
@@ -153,6 +205,6 @@ export class ProductionCascadeService {
       session,
     );
 
-    return { deletedIds, freedQuota: quotaIds.size };
+    return { deletedIds, freedQuota: quotaIds.size, storedKeys };
   }
 }

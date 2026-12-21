@@ -18,6 +18,7 @@ import ProductionItemModel, {
   ProductionItemDocument,
 } from '../schemas/production-item.schema';
 import { toSearchText } from '../../application/functions/production.text';
+import { collectStoredFileKeys } from '../../application/functions/production.stored-files';
 
 const MAX_TREE_DEPTH = 50;
 
@@ -332,6 +333,29 @@ export class ProductionItemRepository
       ])
       .session(session ?? null);
     return result?.total ?? 0;
+  }
+
+  async findStoredFileKeys(
+    filter: { productionId: string; itemIds?: string[] },
+    session?: ClientSession,
+  ): Promise<string[]> {
+    const query: Record<string, any> = {
+      production: toObjectId(filter.productionId),
+      kind: { $in: [ProductionItemKind.file, ProductionItemKind.article] },
+    };
+    if (filter.itemIds) {
+      const ids = filter.itemIds
+        .filter((id) => Types.ObjectId.isValid(id))
+        .map(toObjectId);
+      if (ids.length === 0) return [];
+      query._id = { $in: ids };
+    }
+    const items = await this.itemModel
+      .find(query)
+      .select({ kind: 1, key: 1, blocks: 1 })
+      .session(session ?? null)
+      .lean();
+    return collectStoredFileKeys(items as any[]);
   }
 
   async deleteByIds(ids: string[], session?: ClientSession): Promise<number> {

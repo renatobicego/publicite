@@ -79,7 +79,7 @@ const UserSchema = new Schema<IUser>(
     // antes de MP no lo tienen y se completa de forma perezosa al leerlo.
     productions: [{ type: Schema.Types.ObjectId, ref: 'Production' }],
     credentialId: { type: String, unique: true, sparse: true },
-    // Credencial del cartel: foto propia (key de UploadThing, distinta de la
+    // Credencial del cartel: foto propia (key del archivo, Firebase Storage o UploadThing; distinta de la
     // foto de perfil de Clerk) y color decorativo del borde (hex). Opcionales.
     credentialPhotoUrl: { type: String },
     credentialColor: { type: String },

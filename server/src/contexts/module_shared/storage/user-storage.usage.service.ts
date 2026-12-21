@@ -6,7 +6,7 @@ import { formatBytes } from '../production-limits/production.limits.config';
 
 export const USER_STORAGE_USAGE_SERVICE = 'UserStorageUsageService';
 
-/** Peso de una foto o video de un anuncio (key de UploadThing tal como se guarda). */
+/** Peso de una foto o video de un anuncio (key del archivo tal como se guarda: Firebase Storage o UploadThing). */
 export interface PostMediaSize {
   key: string;
   sizeBytes: number;

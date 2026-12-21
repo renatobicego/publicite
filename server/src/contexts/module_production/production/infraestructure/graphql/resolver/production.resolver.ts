@@ -443,7 +443,7 @@ export class ProductionResolver {
 
   @Mutation(() => ProductionItemResponse, {
     description:
-      'Registrar un archivo ya subido a UploadThing. Valida el cupo del plan antes de guardar',
+      'Registrar un archivo ya subido (Firebase Storage; los anteriores, UploadThing). Valida el cupo del plan antes de guardar',
   })
   @UseGuards(ClerkAuthGuard)
   async uploadFile(

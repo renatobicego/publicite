@@ -29,7 +29,7 @@ export class ProductionSeudoBaseRowResponse {
   @Field(() => ProductionFileType, { nullable: true })
   fileType?: ProductionFileType | null;
 
-  @Field(() => String, { nullable: true, description: 'Key de UploadThing (foto)' })
+  @Field(() => String, { nullable: true, description: 'Key del archivo (Firebase Storage; las anteriores, UploadThing) (foto)' })
   key?: string | null;
 
   @Field(() => ID, { nullable: true })

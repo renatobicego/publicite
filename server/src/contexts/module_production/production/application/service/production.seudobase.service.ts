@@ -393,6 +393,7 @@ export class ProductionSeudoBaseService
       );
       return { auditId: id, deleted: result };
     });
+    await this.cascadeService.releaseStoredFiles(deleted.storedKeys);
 
     this.logger.log(
       `Bulk delete on production ${production.getId}: ${deleted.deletedIds.length} nodes by ${userId}`,

@@ -630,7 +630,7 @@ enum NotificationPostType {
 type PostContactSeller {
   _id: String!
   title: String!
-  description: String!
+  description: String
   postType: String!
   price: String!
   imagesUrls: [String!]
@@ -650,7 +650,7 @@ type ClientContactSeller {
 }
 
 type front_data_CONTACTSELLER {
-  post: PostContactSeller!
+  post: PostContactSeller
   client: ClientContactSeller!
 }
 
@@ -2075,7 +2075,7 @@ type ProductionFolderPreviewResponse {
   fileType: ProductionFileType
 
   """
-  Key de UploadThing, sólo en fotos que el usuario puede ver; el resto se muestra con su ícono
+  Key del archivo (Firebase Storage; las anteriores, UploadThing), sólo en fotos que el usuario puede ver; el resto se muestra con su ícono
   """
   key: String
 }
@@ -2115,7 +2115,9 @@ type ProductionItemResponse {
   fileName: String
   fileType: ProductionFileType
 
-  """Key de UploadThing; null si el contenido está bloqueado"""
+  """
+  Key del archivo (Firebase Storage; las anteriores, UploadThing); null si el contenido está bloqueado
+  """
   key: String
   postcard: ProductionPostcardResponse
   blocks: [ProductionArticleBlockResponse!]
@@ -2357,10 +2359,14 @@ type ProductionTicketPurchaseResponse {
   acceptedNoRefund: Boolean!
   transferReference: String
 
-  """Key de UploadThing del comprobante de la transferencia al blog"""
+  """
+  Key del archivo (Firebase Storage; las anteriores, UploadThing) del comprobante de la transferencia al blog
+  """
   transferReceiptKey: String
 
-  """Key de UploadThing del comprobante de la comisión (comprador y admin)"""
+  """
+  Key del archivo (Firebase Storage; las anteriores, UploadThing) del comprobante de la comisión (comprador y admin)
+  """
   commissionReceiptKey: String
 
   """unpaid = acceso suspendido hasta que se pague la comisión"""
@@ -2546,7 +2552,7 @@ type ProductionSeudoBaseRowResponse {
   fileName: String
   fileType: ProductionFileType
 
-  """Key de UploadThing (foto)"""
+  """Key del archivo (Firebase Storage; las anteriores, UploadThing) (foto)"""
   key: String
   parent: ID
 
@@ -2706,7 +2712,7 @@ type ProductionLoveItPhotoResponse {
   name: String!
   fileName: String
 
-  """Key de UploadThing"""
+  """Key del archivo (Firebase Storage; las anteriores, UploadThing)"""
   key: String
   fanCount: Int!
   likeCount: Int!
@@ -2723,6 +2729,24 @@ type ProductionLoveItResultsResponse {
   votersCount: Int!
   votesCount: Int!
   photos: [ProductionLoveItPhotoResponse!]!
+}
+
+type UploadSession {
+  """Key del archivo: fb/<uso>/<mongoId>/<uuid>.<ext> (sin sufijo "video")."""
+  key: String!
+
+  """URL de la sesión de subida reanudable de GCS."""
+  uploadUrl: String!
+  publicUrl: String!
+}
+
+type UploadedFile {
+  key: String!
+  url: String!
+
+  """Peso real en bytes, leído del bucket."""
+  sizeBytes: Float!
+  contentType: String!
 }
 
 type Query {
@@ -3522,7 +3546,7 @@ type Mutation {
   deleteFolder(itemId: ID!): String!
 
   """
-  Registrar un archivo ya subido a UploadThing. Valida el cupo del plan antes de guardar
+  Registrar un archivo ya subido (Firebase Storage; los anteriores, UploadThing). Valida el cupo del plan antes de guardar
   """
   uploadFile(fileRequest: ProductionFileRequest!): ProductionItemResponse!
 
@@ -3651,6 +3675,25 @@ type Mutation {
   Denunciar un blog o un contenido (DEN-01). Al superar el umbral se oculta hasta la revisión (DEN-02)
   """
   reportProductionContent(input: ProductionReportInput!): ProductionReportResponse!
+
+  """Abre una sesión de subida reanudable a Firebase Storage."""
+  createUploadSession(input: CreateUploadSessionInput!, origin: String): UploadSession!
+
+  """Abre varias sesiones de subida a la vez (hasta 20)."""
+  createUploadSessions(inputs: [CreateUploadSessionInput!]!, origin: String): [UploadSession!]!
+
+  """
+  Confirma una subida: lee el peso real y borra el archivo si supera el tope.
+  """
+  confirmUpload(key: String!): UploadedFile!
+
+  """Confirma varias subidas."""
+  confirmUploads(keys: [String!]!): [UploadedFile!]!
+
+  """
+  Borra archivos de Firebase Storage subidos por el usuario (o cualquiera, si es admin). Ignora las keys de UploadThing y las ajenas.
+  """
+  deleteStoredFiles(keys: [String!]!): Boolean!
 }
 
 """Condición frente al IVA de una cuenta Empresa / Agente"""
@@ -3707,7 +3750,9 @@ input LinkItemInput {
 input AttachFacturaInput {
   invoiceId: ID!
 
-  """URL del PDF/imagen ya subido (UploadThing)"""
+  """
+  URL del PDF/imagen ya subido (Firebase Storage; las anteriores, UploadThing)
+  """
   facturaUrl: String!
 }
 
@@ -4221,11 +4266,11 @@ input ProductionCreateRequest {
   title: String!
   description: String
 
-  """Key de UploadThing"""
+  """Key del archivo (Firebase Storage; las anteriores, UploadThing)"""
   headerPhotoKey: String
   welcomeText: String
 
-  """Key de UploadThing"""
+  """Key del archivo (Firebase Storage; las anteriores, UploadThing)"""
   welcomeVideoKey: String
   shelf: [ProductionShelfLinkInput!]
 
@@ -4266,7 +4311,7 @@ input ProductionShelfLinkInput {
   """Link externo (http/https). Opcional"""
   link: String
 
-  """Key de UploadThing"""
+  """Key del archivo (Firebase Storage; las anteriores, UploadThing)"""
   imageKey: String
 }
 
@@ -4355,7 +4400,7 @@ input ProductionFolderUpdateRequest {
   coverItemId: ID
 }
 
-"""Archivo ya subido a UploadThing (BLG-08..12)"""
+"""Archivo ya subido a Firebase Storage o UploadThing (BLG-08..12)"""
 input ProductionFileRequest {
   productionId: ID!
 
@@ -4363,7 +4408,7 @@ input ProductionFileRequest {
   parentId: ID
   fileType: ProductionFileType!
 
-  """Key de UploadThing"""
+  """Key del archivo (Firebase Storage; las anteriores, UploadThing)"""
   key: String!
 
   """Tamaño del archivo en bytes (cupo de almacenamiento por usuario)"""
@@ -4494,11 +4539,13 @@ input ProductionTicketPurchaseRequest {
   """Referencia de las transferencias"""
   transferReference: String
 
-  """Key de UploadThing del comprobante de la transferencia al blog"""
+  """
+  Key del archivo (Firebase Storage; las anteriores, UploadThing) del comprobante de la transferencia al blog
+  """
   transferReceiptKey: String
 
   """
-  Key de UploadThing del comprobante de la comisión transferida a Soonpublicité
+  Key del archivo (Firebase Storage; las anteriores, UploadThing) del comprobante de la comisión transferida a Soonpublicité
   """
   commissionReceiptKey: String
 }
@@ -4584,4 +4631,32 @@ input ProductionReportInput {
   itemId: ID
   reason: ProductionReportReason!
   details: String
+}
+
+input CreateUploadSessionInput {
+  purpose: UploadPurpose!
+
+  """Nombre original (sólo se usa la extensión)."""
+  fileName: String!
+
+  """Tipo MIME del archivo."""
+  contentType: String!
+
+  """Tamaño en bytes. Float: un Int no llega a 8 GB."""
+  size: Float!
+}
+
+"""Uso del archivo que se sube (decide tipos, topes y carpeta)."""
+enum UploadPurpose {
+  posts
+  groups
+  credentials
+  curriculums
+  productions
+  productionHeaders
+  editor
+  novelties
+  workspace
+  receipts
+  invoices
 }

@@ -9,6 +9,15 @@ import { InjectConnection } from '@nestjs/mongoose';
 import { ClientSession, Connection, Types } from 'mongoose';
 
 import { fetchUploadedFileSize } from 'src/contexts/module_shared/storage/uploaded-file-size';
+import {
+  FILE_STORAGE_SERVICE,
+  FileStorageServiceInterface,
+} from 'src/contexts/module_shared/file-storage/domain/file-storage.interface';
+import {
+  isFirebaseKey,
+  parseObjectPath,
+} from 'src/contexts/module_shared/file-storage/domain/file-key';
+import { UploadPurpose } from 'src/contexts/module_shared/file-storage/domain/upload-purpose.enum';
 
 import { MyLoggerService } from 'src/contexts/module_shared/logger/logger.service';
 import { formatBytes } from 'src/contexts/module_shared/production-limits/production.limits.config';
@@ -163,6 +172,8 @@ export class ProductionService implements ProductionServiceInterface {
     private readonly userService: UserServiceInterface,
     private readonly accessService: ProductionAccessService,
     private readonly cascadeService: ProductionCascadeService,
+    @Inject(FILE_STORAGE_SERVICE)
+    private readonly fileStorage: FileStorageServiceInterface,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -517,6 +528,21 @@ export class ProductionService implements ProductionServiceInterface {
         : production;
     if (!updated) throw new NotFoundException('Producción no encontrada');
 
+    // Las fotos del encabezado y de la estantería que se reemplazaron o
+    // quitaron se borran de Firebase Storage acá: en un blog de grupo pudo
+    // subirlas otro miembro del staff y el cliente no podría borrarlas.
+    const headerKeys = (p: Production) => [
+      p.getHeaderPhotoKey,
+      p.getWelcomeVideoKey,
+      ...(p.getShelf ?? []).map((entry: any) => entry?.imageKey),
+    ];
+    const kept = new Set(headerKeys(updated));
+    await this.cascadeService.releaseStoredFiles(
+      headerKeys(production).filter(
+        (key): key is string => !!key && !kept.has(key),
+      ),
+    );
+
     const limits = await this.accessService.getCreatorLimits(updated);
     return toProductionResponse(
       updated,
@@ -533,9 +559,10 @@ export class ProductionService implements ProductionServiceInterface {
       userId,
       'canDeleteBlog',
     );
-    await this.inTransaction((session) =>
+    const storedKeys = await this.inTransaction((session) =>
       this.cascadeService.deleteProduction(production, session),
     );
+    await this.cascadeService.releaseStoredFiles(storedKeys);
     this.logger.log('Production deleted: ' + productionId);
   }
 
@@ -639,9 +666,12 @@ export class ProductionService implements ProductionServiceInterface {
       typeof request.sizeBytes === 'number' && request.sizeBytes > 0
         ? Math.floor(request.sizeBytes)
         : 0;
-    // El peso que cuenta para el cupo es el real del CDN; el del cliente queda
-    // de respaldo si no se puede consultar.
-    const realBytes = await fetchUploadedFileSize(request.key);
+    // El peso que cuenta para el cupo es el real: el del bucket (Firebase
+    // Storage) o el del CDN (UploadThing, archivos subidos antes). Con
+    // UploadThing el del cliente queda de respaldo si no se puede consultar.
+    const realBytes = isFirebaseKey(request.key)
+      ? await this.storedFileSizeOrFail(request.key, userId)
+      : await fetchUploadedFileSize(request.key);
     if (realBytes !== null && realBytes !== declaredBytes) {
       this.logger.warn(
         `Upload size mismatch for key ${request.key}: declared ${declaredBytes}, real ${realBytes}`,
@@ -666,6 +696,30 @@ export class ProductionService implements ProductionServiceInterface {
     );
     const created = await this.getItemOrFail(id);
     return this.buildItemView(production, created, role);
+  }
+
+  /**
+   * Peso real de un archivo de Firebase Storage que se registra en un blog.
+   * Sólo se acepta lo que subió el mismo usuario para Mis Producciones: no se
+   * puede registrar un archivo ajeno ni uno subido para otro uso.
+   */
+  private async storedFileSizeOrFail(
+    key: string,
+    userId: string,
+  ): Promise<number> {
+    const parsed = parseObjectPath(key);
+    if (
+      !parsed ||
+      parsed.ownerId !== userId ||
+      parsed.purpose !== UploadPurpose.productions
+    ) {
+      throw new BadRequestException('El archivo no es válido');
+    }
+    const size = await this.fileStorage.getStoredFileSize(key);
+    if (size === null) {
+      throw new BadRequestException('No se encontró el archivo subido');
+    }
+    return size;
   }
 
   async createArticle(
@@ -830,9 +884,10 @@ export class ProductionService implements ProductionServiceInterface {
       userId,
       'canEditContent',
     );
-    await this.inTransaction((session) =>
+    const { storedKeys } = await this.inTransaction((session) =>
       this.cascadeService.deleteItems(production, [itemId], session),
     );
+    await this.cascadeService.releaseStoredFiles(storedKeys);
   }
 
   /**
@@ -1512,9 +1567,10 @@ export class ProductionService implements ProductionServiceInterface {
   async deleteGroupBlog(groupId: string): Promise<void> {
     const production = await this.productionRepository.findGroupBlog(groupId);
     if (!production) return;
-    await this.inTransaction((session) =>
+    const storedKeys = await this.inTransaction((session) =>
       this.cascadeService.deleteProduction(production, session),
     );
+    await this.cascadeService.releaseStoredFiles(storedKeys);
     this.logger.log(
       `Group blog ${production.getId} deleted with group ${groupId}`,
     );

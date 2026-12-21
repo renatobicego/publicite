@@ -26,7 +26,7 @@ export interface ProductionItemDocument extends Document {
   fileName?: string;
   fileType?: ProductionFileType;
   key?: string;
-  // Tamaño del archivo en bytes (lo informa el cliente al subir a UploadThing).
+  // Tamaño del archivo en bytes (el real del bucket; en archivos anteriores de UploadThing, el del CDN o el del cliente).
   // Se usa para el cupo de almacenamiento por usuario. Sólo en archivos.
   sizeBytes?: number;
   postcard?: {
@@ -120,7 +120,7 @@ export const ProductionFileSchema = new Schema({
     enum: Object.values(ProductionFileType),
     required: true,
   },
-  // Key de UploadThing (RNF-04). A los videos el cliente les concatena "video".
+  // Key del archivo (Firebase Storage `fb/...`; las anteriores, UploadThing) (RNF-04). A los videos el cliente les concatena "video".
   key: { type: String, required: true },
   // Tamaño en bytes informado por el cliente (cupo de almacenamiento por usuario).
   sizeBytes: { type: Number, default: 0, min: 0 },

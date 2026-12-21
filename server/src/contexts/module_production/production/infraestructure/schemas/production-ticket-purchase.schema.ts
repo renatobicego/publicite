@@ -97,7 +97,7 @@ export const ProductionTicketPurchaseSchema =
       acceptedNoRefund: { type: Boolean, default: false },
       acceptedAt: { type: Date, default: null },
       transferReference: { type: String, default: null },
-      // Keys de UploadThing de los comprobantes: transferencia al blog y
+      // Keys de los comprobantes (Firebase Storage; los anteriores, UploadThing): transferencia al blog y
       // transferencia de la comisión a Soonpublicité.
       transferReceiptKey: { type: String, default: null },
       commissionReceiptKey: { type: String, default: null },

@@ -50,6 +50,7 @@ import {
   computeCompletionFromItems,
   computeFinalScore,
 } from '../../domain/service/valuacion.scoring';
+import { urlToFileKey } from 'src/contexts/module_shared/file-storage/domain/file-key';
 
 const SALUDO_INICIAL =
   '¡Hola! ¡Comencemos! Contame qué querés valuar y te voy a hacer algunas preguntas para armar el informe 🙂';
@@ -422,11 +423,8 @@ export class ValuacionService implements ValuacionServiceInterface {
       title,
       description: descriptionParts.join('\n\n'),
       suggestedPrice: valuacion.estimatedValues?.mercado ?? null,
-      imageUrls: valuacion.images.map((image) => {
-        // Extract the UploadThing key from the full URL (e.g. https://utfs.io/f/KEY → KEY)
-        const parts = image.url.split('/');
-        return parts[parts.length - 1];
-      }),
+      // Key de cada foto a partir de su URL (Firebase Storage o UploadThing).
+      imageUrls: valuacion.images.map((image) => urlToFileKey(image.url)),
       brand: photo?.brand ?? null,
       modelType: photo?.model ?? null,
       condition: photo?.condition ?? null,

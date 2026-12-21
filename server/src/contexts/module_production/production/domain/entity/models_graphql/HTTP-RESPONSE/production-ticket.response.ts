@@ -194,14 +194,14 @@ export class ProductionTicketPurchaseResponse {
 
   @Field(() => String, {
     nullable: true,
-    description: 'Key de UploadThing del comprobante de la transferencia al blog',
+    description: 'Key del archivo (Firebase Storage; las anteriores, UploadThing) del comprobante de la transferencia al blog',
   })
   transferReceiptKey?: string | null;
 
   @Field(() => String, {
     nullable: true,
     description:
-      'Key de UploadThing del comprobante de la comisión (comprador y admin)',
+      'Key del archivo (Firebase Storage; las anteriores, UploadThing) del comprobante de la comisión (comprador y admin)',
   })
   commissionReceiptKey?: string | null;
 

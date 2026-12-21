@@ -172,7 +172,7 @@ export class ProductionLoveItPhotoResponse {
   @Field(() => String, { nullable: true })
   fileName?: string | null;
 
-  @Field(() => String, { nullable: true, description: 'Key de UploadThing' })
+  @Field(() => String, { nullable: true, description: 'Key del archivo (Firebase Storage; las anteriores, UploadThing)' })
   key?: string | null;
 
   @Field(() => Int)

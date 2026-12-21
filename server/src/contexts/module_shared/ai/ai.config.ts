@@ -114,13 +114,21 @@ export function buildChatCompletionParams(params: {
  *
  * Sin allowlist, cualquiera podría pasar una URL arbitraria por la API y usar
  * nuestro backend como proxy de descarga hacia servicios internos o de terceros.
- * Los defaults cubren UploadThing v7 (utfs.io y <appId>.ufs.sh), que es lo que
- * usa el front. Se amplía con UPLOADTHING_ALLOWED_HOSTS (lista separada por comas).
+ * Los defaults cubren UploadThing v7 (utfs.io y <appId>.ufs.sh), donde están
+ * los archivos anteriores. Se amplía con UPLOAD_ALLOWED_IMAGE_HOSTS (o el nombre
+ * viejo UPLOADTHING_ALLOWED_HOSTS; lista separada por comas).
+ *
+ * Firebase Storage (archivos nuevos) se acepta siempre, pero sólo para objetos
+ * de `fb/` del bucket propio (`FILE_STORAGE_BUCKET`): el host es de Google y
+ * sirve cualquier bucket público.
  */
 const DEFAULT_ALLOWED_IMAGE_HOSTS = ['utfs.io', 'ufs.sh'];
+const FIREBASE_STORAGE_HOST = 'firebasestorage.googleapis.com';
 
 function getAllowedImageHosts(): string[] {
-  const raw = process.env.UPLOADTHING_ALLOWED_HOSTS;
+  const raw =
+    process.env.UPLOAD_ALLOWED_IMAGE_HOSTS ??
+    process.env.UPLOADTHING_ALLOWED_HOSTS;
   if (!raw || !raw.trim()) return DEFAULT_ALLOWED_IMAGE_HOSTS;
   const hosts = raw
     .split(',')
@@ -129,11 +137,28 @@ function getAllowedImageHosts(): string[] {
   return hosts.length ? hosts : DEFAULT_ALLOWED_IMAGE_HOSTS;
 }
 
+/** true si es la URL de un objeto `fb/` del bucket propio de Firebase Storage. */
+function isOwnFirebaseStorageUrl(parsed: URL): boolean {
+  if (parsed.hostname.toLowerCase() !== FIREBASE_STORAGE_HOST) return false;
+  const bucket = process.env.FILE_STORAGE_BUCKET?.trim();
+  if (!bucket) return false;
+  const prefix = `/v0/b/${bucket}/o/`;
+  if (!parsed.pathname.startsWith(prefix)) return false;
+  let objectPath: string;
+  try {
+    objectPath = decodeURIComponent(parsed.pathname.slice(prefix.length));
+  } catch {
+    return false;
+  }
+  return objectPath.startsWith('fb/') && !objectPath.includes('..');
+}
+
 /** true si la URL es https y su host está en la allowlist (o es subdominio de uno). */
 export function isAllowedImageUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== 'https:') return false;
+    if (isOwnFirebaseStorageUrl(parsed)) return true;
     const hostname = parsed.hostname.toLowerCase();
     return getAllowedImageHosts().some(
       (allowed) => hostname === allowed || hostname.endsWith(`.${allowed}`),

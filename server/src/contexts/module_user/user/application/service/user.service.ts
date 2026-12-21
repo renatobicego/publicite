@@ -905,7 +905,7 @@ export class UserService implements UserServiceInterface {
 
   /**
    * Guarda la foto y el color de la credencial del cartel. Devuelve también la
-   * foto anterior para que el cliente la borre de UploadThing si cambió.
+   * foto anterior para que el cliente la borre (Firebase Storage o UploadThing) si cambió.
    */
   async updateCredential(
     userRequestId: string,
@@ -916,7 +916,7 @@ export class UserService implements UserServiceInterface {
     previousCredentialPhotoUrl: string | null;
   }> {
     try {
-      const credential = normalizeCredential(input);
+      const credential = normalizeCredential(input, userRequestId);
       const previous = await this.userRepository.updateCredential(
         userRequestId,
         credential,

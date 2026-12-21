@@ -68,7 +68,7 @@ registerEnumType(ProductionItemKind, {
 });
 
 /**
- * Tipo de archivo subido a UploadThing (BLG-08..11). `writing` es un PDF (se
+ * Tipo de archivo subido (Firebase Storage o UploadThing) (BLG-08..11). `writing` es un PDF (se
  * muestra embebido); `document` es un archivo de Office u OpenDocument, que el
  * navegador no sabe mostrar y se ofrece para descargar.
  */

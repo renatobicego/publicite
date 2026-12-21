@@ -83,6 +83,15 @@ export interface ProductionItemRepositoryInterface {
     productionIds: string[],
     session?: ClientSession,
   ): Promise<number>;
+  /**
+   * Keys de los archivos que usan los ítems dados (o todos los del blog): la
+   * de cada archivo y las embebidas en los artículos. Se piden antes de borrar
+   * para limpiar Firebase Storage cuando la transacción confirma.
+   */
+  findStoredFileKeys(
+    filter: { productionId: string; itemIds?: string[] },
+    session?: ClientSession,
+  ): Promise<string[]>;
   deleteByIds(ids: string[], session?: ClientSession): Promise<number>;
   deleteByProduction(
     productionId: string,
