@@ -88,6 +88,10 @@ import {
   toSearchText,
 } from '../functions/production.text';
 import { sanitizeArticleBlocks } from '../functions/production.article-sanitize';
+import {
+  assertStoredKeysAllowed,
+  collectBlockFileKeys,
+} from '../functions/production.stored-files';
 import { ProductionCascadeService } from './production.cascade.service';
 import { ProductionViewerScope } from './production.access.service';
 import { hashAccessKey } from '../functions/production.access-key';
@@ -399,6 +403,14 @@ export class ProductionService implements ProductionServiceInterface {
       ownerId = request.groupId;
       ownerType = ProductionOwnerType.Group;
     }
+    assertStoredKeysAllowed(
+      [
+        request.headerPhotoKey,
+        request.welcomeVideoKey,
+        ...(request.shelf ?? []).map((entry) => entry?.imageKey),
+      ],
+      userId,
+    );
 
     for (let attempt = 1; ; attempt++) {
       try {
@@ -522,6 +534,23 @@ export class ProductionService implements ProductionServiceInterface {
       fields.showcase = uniqueIds;
     }
 
+    const headerKeys = (p: Production) => [
+      p.getHeaderPhotoKey,
+      p.getWelcomeVideoKey,
+      ...(p.getShelf ?? []).map((entry: any) => entry?.imageKey),
+    ];
+    // Las keys nuevas tienen que ser de quien guarda; las que ya estaban en el
+    // blog se conservan aunque las haya subido otro miembro del staff.
+    assertStoredKeysAllowed(
+      [
+        fields.headerPhotoKey,
+        fields.welcomeVideoKey,
+        ...(fields.shelf ?? []).map((entry: any) => entry?.imageKey),
+      ],
+      userId,
+      headerKeys(production),
+    );
+
     const updated =
       Object.keys(fields).length > 0
         ? await this.productionRepository.updateById(productionId, fields)
@@ -531,11 +560,6 @@ export class ProductionService implements ProductionServiceInterface {
     // Las fotos del encabezado y de la estantería que se reemplazaron o
     // quitaron se borran de Firebase Storage acá: en un blog de grupo pudo
     // subirlas otro miembro del staff y el cliente no podría borrarlas.
-    const headerKeys = (p: Production) => [
-      p.getHeaderPhotoKey,
-      p.getWelcomeVideoKey,
-      ...(p.getShelf ?? []).map((entry: any) => entry?.imageKey),
-    ];
     const kept = new Set(headerKeys(updated));
     await this.cascadeService.releaseStoredFiles(
       headerKeys(production).filter(
@@ -733,6 +757,7 @@ export class ProductionService implements ProductionServiceInterface {
       'canEditContent',
     );
     await this.assertValidParent(production.getId!, request.parentId);
+    assertStoredKeysAllowed(collectBlockFileKeys(request.blocks), userId);
 
     const id = await this.createCountedItem(production, (session) =>
       this.resolveFileName(
@@ -839,6 +864,13 @@ export class ProductionService implements ProductionServiceInterface {
         fields.name = requireNonEmpty(request.title, 'El título del artículo');
       }
       if (request.blocks !== undefined) {
+        assertStoredKeysAllowed(
+          collectBlockFileKeys(request.blocks),
+          userId,
+          collectBlockFileKeys(
+            item instanceof ProductionArticle ? item.getBlocks : [],
+          ),
+        );
         fields.blocks = sanitizeArticleBlocks(request.blocks);
       }
       return fields;

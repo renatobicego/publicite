@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { TestingModule } from '@nestjs/testing';
+import { Types } from 'mongoose';
 
 import mapModuleTesting from './production.test.module';
 import {
@@ -189,5 +190,100 @@ describe('Mis Producciones - archivos en Firebase Storage', () => {
     // Cambiar otra cosa no toca la foto.
     await service.updateProduction(productionId, { description: 'otra' }, userId);
     expect(deleted).toEqual([first]);
+  });
+
+  it('no deja guardar en el blog una key ajena ni de otro uso', async () => {
+    const userId = await createTestUser(models);
+    const otherId = await createTestUser(models);
+    const productionId = await createBlog(userId);
+    const foreign = storedKey(otherId, 'jpg', 'productionHeaders');
+    const ownPost = storedKey(userId, 'jpg', 'posts');
+    const shelf = (imageKey: string) => [
+      { category: 'books', title: 'Libro', imageKey },
+    ];
+
+    for (const key of [foreign, ownPost]) {
+      await expect(
+        service.createProduction(
+          blogRequest({ title: 'Otro', headerPhotoKey: key }),
+          userId,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        service.updateProduction(productionId, { headerPhotoKey: key }, userId),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        service.updateProduction(productionId, { welcomeVideoKey: `${key}video` }, userId),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        service.updateProduction(productionId, { shelf: shelf(key) as any }, userId),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    }
+
+    const imageBlock = (key: string) => ({
+      type: 'image',
+      data: JSON.stringify({ file: { key, url: 'https://x.test/a.png' } }),
+    });
+    const foreignEditor = storedKey(otherId, 'png', 'editor');
+    await expect(
+      service.createArticle(
+        { productionId, title: 'Ajeno', blocks: [imageBlock(foreignEditor)] },
+        userId,
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    const article = await service.createArticle(
+      { productionId, title: 'Propio', blocks: [imageBlock(storedKey(userId, 'png', 'editor'))] },
+      userId,
+    );
+    await expect(
+      service.updateArticle(article._id, { blocks: [imageBlock(foreignEditor)] }, userId),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(deleted).toEqual([]);
+  });
+
+  it('conserva las keys que ya estaban guardadas aunque las haya subido otro', async () => {
+    const userId = await createTestUser(models);
+    const otherId = await createTestUser(models);
+    const productionId = await createBlog(userId);
+    // Lo que subió otro miembro del staff (o un dato anterior).
+    const staffPhoto = storedKey(otherId, 'png', 'editor');
+    const article = await service.createArticle(
+      { productionId, title: 'Del staff', blocks: [] },
+      userId,
+    );
+    const block = {
+      type: 'image',
+      data: JSON.stringify({ file: { key: staffPhoto, url: 'https://x.test/a.png' } }),
+    };
+    // Directo en la colección: el modelo base no tiene `blocks` (es del discriminator).
+    await models.item.collection.updateOne(
+      { _id: new Types.ObjectId(article._id) },
+      { $set: { blocks: [block] } },
+    );
+    await service.updateArticle(
+      article._id,
+      { blocks: [block, { type: 'paragraph', data: JSON.stringify({ text: 'hola' }) }] },
+      userId,
+    );
+    await service.deleteItem(article._id, ProductionItemKind.article, userId);
+    expect(deleted).toEqual([staffPhoto]);
+  });
+
+  it('al liberar, nunca borra archivos de otros usos (anuncios, comprobantes, credenciales)', async () => {
+    const userId = await createTestUser(models);
+    const otherId = await createTestUser(models);
+    const productionId = await createBlog(userId);
+    // Un dato guardado antes del arreglo: la key de un anuncio ajeno.
+    const postPhoto = storedKey(otherId, 'jpg', 'posts');
+    await models.production.updateOne(
+      { _id: productionId },
+      { $set: { headerPhotoKey: postPhoto, welcomeVideoKey: `${storedKey(otherId, 'pdf', 'receipts')}` } },
+    );
+    await service.updateProduction(
+      productionId,
+      { headerPhotoKey: storedKey(userId, 'jpg', 'productionHeaders'), welcomeVideoKey: '' },
+      userId,
+    );
+    expect(deleted).toEqual([]);
   });
 });

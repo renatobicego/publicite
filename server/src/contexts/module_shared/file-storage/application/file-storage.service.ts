@@ -23,6 +23,7 @@ import {
   parseObjectPath,
   stripVideoSuffix,
 } from '../domain/file-key';
+import { UploadPurpose } from '../domain/upload-purpose.enum';
 import { checkUploadRule } from './upload-rules';
 import {
   getFileStorageAllowedOrigins,
@@ -252,13 +253,23 @@ export class FileStorageService implements FileStorageServiceInterface {
     return true;
   }
 
-  async deleteStoredFilesAsSystem(keys: string[]): Promise<void> {
+  async deleteStoredFilesAsSystem(
+    keys: string[],
+    purposes: readonly UploadPurpose[],
+  ): Promise<void> {
     if (!getFileStorageBucketName()) return;
-    const paths = new Set(
-      (keys ?? [])
-        .filter((key) => isFirebaseKey(key))
-        .map((key) => stripVideoSuffix(key)),
-    );
+    const paths = new Set<string>();
+    for (const key of keys ?? []) {
+      const parsed = parseObjectPath(key);
+      if (!parsed) continue;
+      if (!purposes.includes(parsed.purpose)) {
+        this.logger.warn(
+          `deleteStoredFilesAsSystem: se pidió borrar un archivo de otro uso (${parsed.path}); se ignora`,
+        );
+        continue;
+      }
+      paths.add(parsed.path);
+    }
     for (const path of paths) await this.safeDelete(path);
   }
 

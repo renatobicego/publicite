@@ -223,12 +223,26 @@ describe('FileStorageService', () => {
 
   describe('sistema', () => {
     it('deleteStoredFilesAsSystem borra fb/ sin mirar quién subió', async () => {
-      await service.deleteStoredFilesAsSystem([
-        `fb/productions/${OTHER}/${UUID}.mp4video`,
-        'utkey',
-      ]);
+      await service.deleteStoredFilesAsSystem(
+        [`fb/productions/${OTHER}/${UUID}.mp4video`, 'utkey'],
+        [UploadPurpose.productions],
+      );
       expect(gateway.delete).toHaveBeenCalledTimes(1);
       expect(gateway.delete).toHaveBeenCalledWith(`fb/productions/${OTHER}/${UUID}.mp4`);
+    });
+
+    it('deleteStoredFilesAsSystem sólo borra los usos pedidos y keys válidas', async () => {
+      await service.deleteStoredFilesAsSystem(
+        [
+          `fb/posts/${OTHER}/${UUID}.png`,
+          `fb/receipts/${OTHER}/${UUID}.pdf`,
+          `fb/credentials/${OTHER}/${UUID}.jpg`,
+          `fb/productions/${OTHER}/../../posts/x.png`,
+          'fb/cualquier-cosa',
+        ],
+        [UploadPurpose.productions, UploadPurpose.productionHeaders, UploadPurpose.editor],
+      );
+      expect(gateway.delete).not.toHaveBeenCalled();
     });
 
     it('getStoredFileSize lee la metadata y devuelve null si no es fb/', async () => {

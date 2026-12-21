@@ -19,6 +19,7 @@ import {
   FileStorageServiceInterface,
 } from 'src/contexts/module_shared/file-storage/domain/file-storage.interface';
 import { isFirebaseKey } from 'src/contexts/module_shared/file-storage/domain/file-key';
+import { PRODUCTION_STORAGE_PURPOSES } from '../functions/production.stored-files';
 
 export interface DeletedItemsResult {
   deletedIds: string[];
@@ -77,7 +78,10 @@ export class ProductionCascadeService {
     const storedKeys = keys.filter((key) => isFirebaseKey(key));
     if (storedKeys.length === 0) return;
     try {
-      await this.fileStorage.deleteStoredFilesAsSystem(storedKeys);
+      await this.fileStorage.deleteStoredFilesAsSystem(
+        storedKeys,
+        PRODUCTION_STORAGE_PURPOSES,
+      );
     } catch (error: any) {
       this.logger.error(
         `No se pudieron borrar ${storedKeys.length} archivos de Firebase Storage: ${error?.message}`,

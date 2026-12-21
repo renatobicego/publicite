@@ -44,10 +44,15 @@ export interface FileStorageServiceInterface {
   deleteStoredFiles(keys: string[], actor: FileStorageActor): Promise<boolean>;
   /**
    * Borrado del sistema (sin chequeo de quién subió): lo usan los servicios
-   * que ya validaron el permiso, p. ej. al borrar un blog o un ítem. Ignora las
-   * keys que no son `fb/` y nunca lanza: si falla, loguea.
+   * que ya validaron el permiso, p. ej. al borrar un blog o un ítem. Sólo
+   * borra keys `fb/` válidas de los usos de `purposes` (así un servicio no
+   * puede borrar archivos de otra parte de la app aunque le llegue una key
+   * ajena), ignora el resto y nunca lanza: si falla, loguea.
    */
-  deleteStoredFilesAsSystem(keys: string[]): Promise<void>;
+  deleteStoredFilesAsSystem(
+    keys: string[],
+    purposes: readonly UploadPurpose[],
+  ): Promise<void>;
   /** Peso real de una key `fb/` (null si no es `fb/` o no se puede leer). */
   getStoredFileSize(key: string): Promise<number | null>;
 }
