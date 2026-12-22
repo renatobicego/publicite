@@ -336,6 +336,8 @@ export class MpHandlerEvents implements MpHandlerEventsInterface {
 
   private async notifyInvoice(invoiceUpdated: any, paymentStatus: string): Promise<void> {
     if (!invoiceUpdated) return;
+    // No hay aviso de devolución: sin esto le llegaría uno de "pago pendiente".
+    if (['refunded', 'charged_back'].includes(paymentStatus)) return;
     await this.notifySafely({
       subscriptionPlanId: invoiceUpdated.subscriptionId,
       reason: invoiceUpdated.reason,
@@ -496,9 +498,21 @@ export class MpHandlerEvents implements MpHandlerEventsInterface {
 
 
       const paymentStatus =
-        response_mp_subscription_authorized_payment.payment?.status.toLowerCase();
+        response_mp_subscription_authorized_payment.payment?.status?.toLowerCase();
       const subscriptionStatus =
-        response_mp_subscription_authorized_payment.status.toLowerCase();
+        response_mp_subscription_authorized_payment.status?.toLowerCase() ?? '';
+
+      /*
+      Cuota programada: Meli avisa antes de cobrar y manda `payment: {}`. Todavía no
+      hay nada que registrar; cuando la cobre (o la rechace) llega otro `updated` con
+      el pago, y ahí se crea o actualiza la factura. Se confirma para que no reintente.
+      */
+      if (!paymentStatus) {
+        this.logger.log(
+          `Cuota ${dataID} sin pago todavía (estado: ${subscriptionStatus}), se confirma sin procesar`,
+        );
+        return true;
+      }
 
 
 
