@@ -430,4 +430,28 @@ Plan y decisiones: `plan-migracion-uploadthing-a-firebase-storage.md`. Los archi
 
 ---
 
+## 11. Repositorios y publicación
+
+| Repo | Rol |
+|------|-----|
+| `renatobicego/publicite` | **Repo de trabajo.** Es el `origin` de los clones; acá se suben todos los commits. |
+| `soonpublicite/publicite` | **Repo del cliente.** Tiene Vercel conectado: **cada push a su `main` despliega la app.** Se actualiza sólo cuando se quiere publicar. |
+| `MaxiCattaneoCvetic/publicite` | Abandonado (marzo 2025). No se usa. |
+
+- **El repo del cliente no es fork del de trabajo.** Cuando el de Renato se hizo privado, GitHub cortó el vínculo y el del cliente quedó como fork del repo abandonado; ese vínculo no se puede cambiar. **No usar "Sync fork" en GitHub** y menos "Discard commits": volvería el `main` del cliente al código de 2025.
+- **Publicar = push directo** del `main` de trabajo al `main` del cliente (siempre fast-forward):
+
+  ```bash
+  git fetch origin
+  git push https://github.com/soonpublicite/publicite.git origin/main:refs/heads/main
+  ```
+
+  Quien tenga el commit en su rama local puede usar `git push origin main` y después `git push https://github.com/soonpublicite/publicite.git main:refs/heads/main`.
+- **Nunca `--force`.** Si el push sale `rejected (non-fast-forward)`, el cliente tiene algo que el repo de trabajo no tiene: frenar y revisar.
+- Después del push, el commit en el repo del cliente muestra el estado del deploy de Vercel (amarillo = desplegando, verde = ok, rojo = falló).
+- **Permisos (al 2026-12-23):** Maxi tiene escritura en el repo del cliente; Renato, sólo lectura (para publicar necesita que un admin de la organización `soonpublicite` le dé Write).
+- **Agentes de IA:** no hacer push al repo del cliente sin que lo pida quien trabaja, porque publica en producción.
+
+---
+
 *Última verificación contra el código: revisar `git log` de este archivo. Mantener actualizado ante cambios estructurales.*
