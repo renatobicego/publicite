@@ -22,7 +22,8 @@ export interface AdminInvoicesPage {
 }
 
 export interface MercadoPagoInvoiceRepositoryInterface {
-  saveInvoice(invoice: Invoice): Promise<void>;
+  /** Guarda la factura si no existe (idempotente por invoice_id) y la devuelve. */
+  saveInvoice(invoice: Invoice): Promise<any>;
   /** Factura de un pago único (regalo de plan), idempotente por invoice_id. */
   upsertOneTimePaymentInvoice(fields: {
     invoice_id: string;
@@ -36,10 +37,11 @@ export interface MercadoPagoInvoiceRepositoryInterface {
     rejectionCode: string;
     timeOfUpdate: string;
   }): Promise<any>;
+  /** Devuelve la factura actualizada, o null si no existe. */
   updateInvoice(
     subscription_authorized_payment_to_update: any,
     id: string,
-  ): Promise<void>;
+  ): Promise<any>;
 
   getInvoicesByExternalReferenceId(id: string, page: number, limit: number): Promise<any>;
 

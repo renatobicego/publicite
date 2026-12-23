@@ -37,6 +37,11 @@ export class MpInvoiceService implements MpServiceInvoiceInterface {
     private readonly paymentService: MpPaymentServiceInterface,
   ) { }
 
+  /*
+  Actualiza la factura de una cuota y, si no existe, la crea. En las renovaciones
+  Meli suele mandar sólo eventos `updated`: sin esto la factura nunca se guardaba,
+  se respondía error y Meli reintentaba el mismo aviso durante días.
+  */
   async updateInvoice(
     subscription_authorized_payment_to_update: any,
     id: string,
@@ -49,7 +54,7 @@ export class MpInvoiceService implements MpServiceInvoiceInterface {
       // Crear el objeto subsToUpdate sin incluir paymentId inicialmente
       const subsToUpdate: any = {
         status: subscription_authorized_payment_to_update.status ?? '',
-        paymentStatus: subscription_authorized_payment_to_update.payment.status ?? '',
+        paymentStatus: subscription_authorized_payment_to_update.payment?.status ?? '',
         timeOfUpdate: timeOfUpdate,
         retryAttempts: subscription_authorized_payment_to_update.retry_attempt ?? undefined,
         nextRetryDay: subscription_authorized_payment_to_update.next_retry_date ?? undefined,
@@ -68,7 +73,12 @@ export class MpInvoiceService implements MpServiceInvoiceInterface {
       this.logger.log('Updating invoice with status: ' + subsToUpdate.status);
 
       // Llamada al repositorio para actualizar la factura
-      return await this.mpInvoiceRepository.updateInvoice(subsToUpdate, id);
+      const invoiceUpdated = await this.mpInvoiceRepository.updateInvoice(subsToUpdate, id);
+      if (invoiceUpdated) return invoiceUpdated;
+
+      this.logger.warn(`La factura de la cuota ${id} no existía: se crea ahora`);
+      const { invoice } = await this.createInvoice(subscription_authorized_payment_to_update);
+      return invoice;
     } catch (error: any) {
       this.logger.error('Error updating invoice:', error);
       throw error;
@@ -98,8 +108,15 @@ export class MpInvoiceService implements MpServiceInvoiceInterface {
 
   async saveInvoice(subscription_authorized_payment: authorized_payments): Promise<{ payment: any, subscription: any, paymentReady: boolean } | null> {
     this.logger.log('---INVOICE SERVICE CREATE ---');
-    let paymetnId;
-    console.log(subscription_authorized_payment.preapproval_id)
+    const { payment, subscription } = await this.createInvoice(subscription_authorized_payment);
+
+    return payment ? { payment, subscription, paymentReady: true } : null;
+  }
+
+  // Arma y guarda la factura de una cuota. Idempotente: si ya existe, no la duplica.
+  private async createInvoice(
+    subscription_authorized_payment: authorized_payments,
+  ): Promise<{ invoice: any; payment: any; subscription: any }> {
     const subscripcion =
       await this.subscriptionService.findSubscriptionByPreapprovalId(
         subscription_authorized_payment.preapproval_id,
@@ -112,60 +129,40 @@ export class MpInvoiceService implements MpServiceInvoiceInterface {
       );
       throw new BadRequestException();
     }
-    const payment = await this.paymentService.findPaymentByPaymentID(
-      subscription_authorized_payment.payment.id,
+    // Una cuota programada todavía no tiene pago (`payment: {}`).
+    const mpPaymentId = subscription_authorized_payment.payment?.id;
+    const payment = mpPaymentId
+      ? await this.paymentService.findPaymentByPaymentID(mpPaymentId)
+      : null;
+    const paymentId = payment?._id ?? this.generateCustomObjectId('0001abcd');
+
+    this.logger.log(
+      'Status: ' +
+      subscription_authorized_payment.status +
+      ' Generate invoice to save',
     );
+    const newInvoice = new Invoice(
+      paymentId as any,
+      subscripcion._id ?? undefined, // Id de la suscripcion en nuestro schema
+      subscription_authorized_payment.status ?? 'invoice scheduled',
+      subscription_authorized_payment.payment?.status ?? 'payment scheduled', //Payment status
+      subscription_authorized_payment.preapproval_id, // ID de la suscripcion en MELI
+      // La factura va a nombre de quien paga (no siempre es el external_reference:
+      // en Hacete Amigo es `friendGroup:<id>`). Sin payerUser, lo de siempre.
+      payerOfSubscription(subscripcion) ??
+        subscription_authorized_payment.external_reference,
+      getTodayDateTime(),
+      subscription_authorized_payment.id, // ID de la factura en meli
+      subscription_authorized_payment.transaction_amount ?? 0,
+      subscription_authorized_payment.currency_id ?? 'ARS',
+      subscription_authorized_payment.reason ?? 'No data, please check',
+      subscription_authorized_payment.next_retry_date ?? 'No data, please check',
+      subscription_authorized_payment.retry_attempt ?? 0,
+      subscription_authorized_payment.rejection_code ?? 'No data, please check',
+    );
+    const invoice = await this.mpInvoiceRepository.saveInvoice(newInvoice);
 
-    if (!payment) {
-      paymetnId = this.generateCustomObjectId('0001abcd');
-    } else {
-      paymetnId = payment._id
-    }
-
-
-    if (
-      subscription_authorized_payment != null ||
-      subscription_authorized_payment != undefined
-    ) {
-      this.logger.log(
-        'Status: ' +
-        subscription_authorized_payment.status +
-        ' Generate invoice to save',
-      );
-      const timeOfUpdate = getTodayDateTime();
-      const newInvoice = new Invoice(
-        paymetnId as any,
-        subscripcion._id ?? undefined, // Id de la suscripcion en nuestro schema
-        subscription_authorized_payment.status ?? 'invoice scheduled',
-        subscription_authorized_payment.payment.status ?? 'payment scheduled', //Payment status
-        subscription_authorized_payment.preapproval_id, // ID de la suscripcion en MELI
-        // La factura va a nombre de quien paga (no siempre es el external_reference:
-        // en Hacete Amigo es `friendGroup:<id>`). Sin payerUser, lo de siempre.
-        payerOfSubscription(subscripcion) ??
-          subscription_authorized_payment.external_reference,
-        timeOfUpdate,
-        subscription_authorized_payment.id, // ID de la factura en meli
-        subscription_authorized_payment.transaction_amount ?? 0,
-        subscription_authorized_payment.currency_id ?? 'ARS',
-        subscription_authorized_payment.reason ?? 'No data, please check',
-        subscription_authorized_payment.next_retry_date ?? 'No data, please check',
-        subscription_authorized_payment.retry_attempt ?? 0,
-        subscription_authorized_payment.rejection_code ?? 'No data, please check',
-
-      );
-      await this.mpInvoiceRepository.saveInvoice(newInvoice);
-    }
-
-    if (payment && subscripcion) {
-      return Promise.resolve({
-        payment: payment,
-        subscription: subscripcion,
-        paymentReady: !!payment,
-      });
-    } else {
-      return Promise.resolve(null)
-    }
-
+    return { invoice, payment, subscription: subscripcion };
   }
 
 

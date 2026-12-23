@@ -22,24 +22,20 @@ export class MpInvoiceRepository
   ) { }
 
 
+  // Devuelve null si no hay factura con ese invoice_id.
   async updateInvoice(
     subscription_authorized_payment_to_update: any,
     id: string,
   ): Promise<any> {
     try {
-      const invoiceUpdated = await this.invoiceModel.findOneAndUpdate(
+      return await this.invoiceModel.findOneAndUpdate(
         { invoice_id: id },
         subscription_authorized_payment_to_update,
         { new: true },
       );
-
-      if (!invoiceUpdated) {
-        throw new Error(`No invoice found with preapprovalId: ${id}`);
-      }
-      return invoiceUpdated;
     } catch (error: any) {
       throw new Error(
-        `Error updating invoice with preapprovalId: ${id}: ${error.message}`,
+        `Error updating invoice with invoice_id: ${id}: ${error.message}`,
       );
     }
   }
@@ -77,21 +73,28 @@ export class MpInvoiceRepository
     );
   }
 
-  async saveInvoice(invoice: Invoice): Promise<void> {
+  // Sólo inserta si no existe: los avisos `created` y `updated` de Meli pueden
+  // llegar repetidos o en cualquier orden.
+  async saveInvoice(invoice: Invoice): Promise<any> {
     try {
       this.logger.log(
-        'saving new Invoice in database Invoice ID: ' + invoice.getPaymentId(),
+        'saving new Invoice in database Invoice ID: ' + invoice.getInvoiceId(),
       );
-      const newInvoice = new this.invoiceModel(invoice);
-      console.log(newInvoice);
-
-      await newInvoice.save();
+      const candidate = new this.invoiceModel(invoice);
+      await candidate.validate();
+      const { _id, invoice_id, ...fields } = candidate.toObject();
+      const newInvoice = await this.invoiceModel.findOneAndUpdate(
+        { invoice_id },
+        { $setOnInsert: { _id, ...fields } },
+        { upsert: true, new: true },
+      );
       this.logger.log(
         'the invoice payment ID: ' +
         newInvoice.paymentId +
         ' has been related to subscription ID: ' +
         newInvoice.subscriptionId,
       );
+      return newInvoice;
     } catch (error: any) {
       throw error;
     }

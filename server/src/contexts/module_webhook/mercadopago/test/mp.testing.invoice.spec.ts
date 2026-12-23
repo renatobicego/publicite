@@ -452,6 +452,85 @@ describe('MercadopagoService - Invoice   ', () => {
 
         });
 
+        it('Cuota programada (payment vacío) -> confirma sin error y sin crear factura', async () => {
+            const sendPaymentNotificationSpy = jest.spyOn(paymentNotificationService, 'sendPaymentNotification').mockImplementation(jest.fn());
+            // Así llega el primer aviso de una renovación, minutos antes del cobro.
+            for (const payment of [{}, undefined]) {
+                mockFetchToMpAdapter.getDataFromMp_fetch.mockResolvedValue(get_subscription_authorized_payment(
+                    external_reference, mp_preapproval_id, "scheduled", authorized_payments_id, 12500, payment as any,
+                ));
+                expect(await mpHandlerEvents.update_subscription_authorized_payment("123")).toBe(true);
+            }
+
+            expect(await invoiceModel.countDocuments({ invoice_id: authorized_payments_id })).toBe(0);
+            expect(sendPaymentNotificationSpy).not.toHaveBeenCalled();
+        });
+
+        it('Renovación aprobada sin factura previa -> la crea una sola vez aunque el aviso se repita', async () => {
+            const sendPaymentNotificationSpy = jest.spyOn(paymentNotificationService, 'sendPaymentNotification').mockImplementation(jest.fn());
+            const payment = { id: mp_payment_id, status: "approved", status_detail: "accredited" };
+            mockFetchToMpAdapter.getDataFromMp_fetch.mockResolvedValue(get_subscription_authorized_payment(
+                external_reference, mp_preapproval_id, "processed", authorized_payments_id, 12500, payment,
+            ));
+
+            expect(await mpHandlerEvents.update_subscription_authorized_payment("123")).toBe(true);
+            expect(await mpHandlerEvents.update_subscription_authorized_payment("123")).toBe(true);
+            // Un `created` que llega tarde tampoco la duplica
+            expect(await mpHandlerEvents.create_subscription_authorized_payment("123")).toBe(true);
+
+            const invoices = await invoiceModel.find({ invoice_id: authorized_payments_id });
+            expect(invoices).toHaveLength(1);
+            expect(invoices[0].status).toBe("processed");
+            expect(invoices[0].paymentStatus).toBe("approved");
+            expect(invoices[0].transactionAmount).toBe(12500);
+            expect(invoices[0].external_reference).toBe(external_reference);
+            expect(invoices[0].paymentId).toEqual(paymentId);
+            expect(invoices[0].preapprovalId).toBe(mp_preapproval_id);
+            expect(sendPaymentNotificationSpy).toHaveBeenCalledWith(expect.objectContaining({
+                status: "approved", userId: external_reference,
+            }));
+        });
+
+        it('Cuota programada con `created` -> guarda la factura y el `updated` la completa', async () => {
+            jest.spyOn(paymentNotificationService, 'sendPaymentNotification').mockImplementation(jest.fn());
+            mockFetchToMpAdapter.getDataFromMp_fetch.mockResolvedValueOnce(get_subscription_authorized_payment(
+                external_reference, mp_preapproval_id, "scheduled", authorized_payments_id, 12500, {} as any,
+            ));
+            expect(await mpHandlerEvents.create_subscription_authorized_payment("123")).toBe(true);
+            expect((await invoiceModel.findOne({ invoice_id: authorized_payments_id }))?.paymentStatus).toBe("payment scheduled");
+
+            mockFetchToMpAdapter.getDataFromMp_fetch.mockResolvedValueOnce(get_subscription_authorized_payment(
+                external_reference, mp_preapproval_id, "processed", authorized_payments_id, 12500,
+                { id: mp_payment_id, status: "approved", status_detail: "accredited" },
+            ));
+            expect(await mpHandlerEvents.update_subscription_authorized_payment("123")).toBe(true);
+
+            const invoices = await invoiceModel.find({ invoice_id: authorized_payments_id });
+            expect(invoices).toHaveLength(1);
+            expect(invoices[0].paymentStatus).toBe("approved");
+            expect(invoices[0].paymentId).toEqual(paymentId);
+        });
+
+        it('Cobro devuelto sin factura previa -> la crea y no manda aviso de pago', async () => {
+            const sendPaymentNotificationSpy = jest.spyOn(paymentNotificationService, 'sendPaymentNotification').mockImplementation(jest.fn());
+            mockFetchToMpAdapter.getDataFromMp_fetch.mockResolvedValue(get_subscription_authorized_payment(
+                external_reference, mp_preapproval_id, "processed", authorized_payments_id, 3000,
+                { id: mp_payment_id, status: "refunded", status_detail: "refunded" },
+            ));
+            expect(await mpHandlerEvents.update_subscription_authorized_payment("123")).toBe(true);
+            expect((await invoiceModel.findOne({ invoice_id: authorized_payments_id }))?.paymentStatus).toBe("refunded");
+            expect(sendPaymentNotificationSpy).not.toHaveBeenCalled();
+        });
+
+        it('Sin suscripción en la base -> da error para que Meli reintente', async () => {
+            mockFetchToMpAdapter.getDataFromMp_fetch.mockResolvedValue(get_subscription_authorized_payment(
+                external_reference, "no-existe", "processed", authorized_payments_id, 12500,
+                { id: mp_payment_id, status: "approved", status_detail: "accredited" },
+            ));
+            await expect(mpHandlerEvents.update_subscription_authorized_payment("123")).rejects.toThrow("Bad Request");
+            expect(await invoiceModel.countDocuments({ invoice_id: authorized_payments_id })).toBe(0);
+        });
+
         it('Status Approve -> Should update subscription & invoice ', async () => {
             const statusOfInvoice = "approveed";
             const transaction_amount = 100;
